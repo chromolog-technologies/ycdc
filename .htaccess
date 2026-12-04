@@ -1,0 +1,40 @@
+# Hostinger (Apache/LiteSpeed): this repo is deployed whole into the domain's
+# document root (public_html/ycdc). Route requests to the two apps inside it:
+#   /api/*, /up, /uploads/leads/*  -> Laravel (backend/public/index.php)
+#   /uploads/*                     -> files uploaded through the admin (backend/public/uploads)
+#   everything else                -> React site (frontend/dist), SPA fallback to index.html
+# Source code, .git, .env, vendor, storage etc. are never served directly.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html index.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Pass the bearer token through to PHP (admin API auth)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Never serve hidden files (.git, .env, ...) except ACME challenges
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+# Block direct requests for project internals and repo docs
+RewriteCond %{THE_REQUEST} \s/+(backend|frontend)(/|\s|\?) [NC]
+RewriteRule ^ - [F,L]
+RewriteRule ^[^/]+\.(md|json|lock|xml\.dist|example)$ - [F,L]
+
+# Laravel API, health check and signed private lead attachments
+RewriteRule ^(api|up|uploads/leads)(/.*)?$ backend/public/index.php [L]
+
+# Public uploaded media (backend/public/uploads/.htaccess blocks scripts there)
+RewriteCond %{DOCUMENT_ROOT}/backend/public/uploads/$1 -f
+RewriteRule ^uploads/(.+)$ backend/public/uploads/$1 [L]
+
+# React site: real files from the build, otherwise the SPA entry point
+RewriteCond %{REQUEST_URI} !^/(frontend/dist|backend/public)/
+RewriteCond %{DOCUMENT_ROOT}/frontend/dist/$1 -f
+RewriteRule ^(.*)$ frontend/dist/$1 [L]
+
+RewriteCond %{REQUEST_URI} !^/(frontend/dist|backend/public)/
+RewriteRule ^ frontend/dist/index.html [L]
+</IfModule>
