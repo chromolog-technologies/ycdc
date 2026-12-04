@@ -1,8 +1,9 @@
-# Hostinger (Apache/LiteSpeed): this repo is deployed whole into the domain's
-# document root (public_html/ycdc). Route requests to the two apps inside it:
+# Hostinger (Apache/LiteSpeed): this repo is deployed whole by hPanel Git.
+# Works whether it is the document root itself or a subfolder of it (hPanel puts it
+# in public_html/ycdc/ycdc; public_html/ycdc/.htaccess then forwards into it).
 #   /api/*, /up, /uploads/leads/*  -> Laravel (backend/public/index.php)
 #   /uploads/*                     -> files uploaded through the admin (backend/public/uploads)
-#   everything else                -> React site (frontend/dist), SPA fallback to index.html
+#   everything else                -> React site (frontend/dist; its own .htaccess does the SPA fallback)
 # Source code, .git, .env, vendor, storage etc. are never served directly.
 
 Options -Indexes -MultiViews
@@ -19,7 +20,7 @@ RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
 
 # Block direct requests for project internals and repo docs
-RewriteCond %{THE_REQUEST} \s/+(backend|frontend)(/|\s|\?) [NC]
+RewriteCond %{THE_REQUEST} \s/+(ycdc/+)?(backend|frontend)(/|\s|\?) [NC]
 RewriteRule ^ - [F,L]
 RewriteRule ^[^/]+\.(md|json|lock|xml\.dist|example)$ - [F,L]
 
@@ -27,14 +28,9 @@ RewriteRule ^[^/]+\.(md|json|lock|xml\.dist|example)$ - [F,L]
 RewriteRule ^(api|up|uploads/leads)(/.*)?$ backend/public/index.php [L]
 
 # Public uploaded media (backend/public/uploads/.htaccess blocks scripts there)
-RewriteCond %{DOCUMENT_ROOT}/backend/public/uploads/$1 -f
 RewriteRule ^uploads/(.+)$ backend/public/uploads/$1 [L]
 
-# React site: real files from the build, otherwise the SPA entry point
-RewriteCond %{REQUEST_URI} !^/(frontend/dist|backend/public)/
-RewriteCond %{DOCUMENT_ROOT}/frontend/dist/$1 -f
+# Everything else is the React site
+RewriteCond $1 !^(frontend/dist|backend/public)/
 RewriteRule ^(.*)$ frontend/dist/$1 [L]
-
-RewriteCond %{REQUEST_URI} !^/(frontend/dist|backend/public)/
-RewriteRule ^ frontend/dist/index.html [L]
 </IfModule>
