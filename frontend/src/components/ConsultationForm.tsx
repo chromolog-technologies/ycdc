@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { API_BASE_URL } from '../config';
 import type { ConsultationFormProps } from '../types';
+import { useAppContext } from '../contexts/AppContext';
 
 const BRANCHES = [
   { id: 'trivandrum', name: 'Pattom, Trivandrum' },
@@ -31,6 +32,7 @@ const CONCERN_TYPES = [
 ];
 
 export default function ConsultationForm({ onSuccessClose }: ConsultationFormProps) {
+  const { whatsapp } = useAppContext();
   const [step, setStep] = useState(1);
   const [branch, setBranch] = useState('trivandrum');
   const [concern, setConcern] = useState('acne');
@@ -162,7 +164,7 @@ export default function ConsultationForm({ onSuccessClose }: ConsultationFormPro
           <button 
             onClick={() => {
               const text = encodeURIComponent(`Hi YCDC, I just submitted an online consultation request. ID: ${consultId}. Name: ${name}. Concern: ${CONCERN_TYPES.find(c => c.id === concern)?.name}.`);
-              window.open(`https://wa.me/917593864264?text=${text}`, '_blank');
+              window.open(`https://wa.me/${whatsapp.replace(/\D/g, '')}?text=${text}`, '_blank');
             }} 
             className="btn-wizard-continue btn-wizard-submit"
             style={{ width: 'auto', padding: '12px 22px' }}

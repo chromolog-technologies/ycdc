@@ -24,6 +24,7 @@ import {
 } from '../store/bookingSlice';
 import type { BookingWidgetProps } from '../types';
 import { MOCK_SERVICES } from '../data/treatmentsData';
+import { useAppContext } from '../contexts/AppContext';
 
 const BRANCHES = [
   { id: 'trivandrum', name: 'Pattom, Trivandrum', address: 'Marappalam Road, Opp. IndusInd Bank, Pattom' },
@@ -52,6 +53,7 @@ const CATEGORIES = CATEGORY_DEFINITIONS.map((cat) => ({
 const ALL_SERVICES = CATEGORIES.flatMap((c) => c.services);
 
 export default function BookingWidget({ onClose, initialBranch, initialCategory, initialService }: BookingWidgetProps) {
+  const { whatsapp } = useAppContext();
   const dispatch = useAppDispatch();
   const {
     step,
@@ -263,7 +265,7 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
           <button 
             onClick={() => {
               const text = encodeURIComponent(`Hi, I just booked an appointment at YCDC. Receipt ID: ${bookingId}. Name: ${patientName}. Branch: ${branchDetail?.name}. Service: ${selectedService?.name}. Preferred Date: ${date}. Please confirm.`);
-              window.open(`https://wa.me/917593864264?text=${text}`, '_blank');
+              window.open(`https://wa.me/${whatsapp.replace(/\D/g, '')}?text=${text}`, '_blank');
             }} 
             className="btn btn-accent"
           >

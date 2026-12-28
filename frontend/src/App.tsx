@@ -965,7 +965,7 @@ function AppContent() {
               <Calendar size={19} />
             </button>
             <a 
-              href="https://wa.me/917593864264?text=Hello%20YCDC%20Clinic%2C%20I%20would%20like%20to%20inquire%20about%20a%20consultation." 
+              href={`https://wa.me/${whatsapp.replace(/\D/g, '')}?text=Hello%20YCDC%20Clinic%2C%20I%20would%20like%20to%20inquire%20about%20a%20consultation.`} 
               target="_blank" 
               rel="noopener noreferrer" 
               className="mobile-quick-btn mobile-whatsapp-btn"
