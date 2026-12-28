@@ -689,8 +689,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                   {/* Floating Gold Heritage Badge (Top-Left) */}
                   <div className="heritage-floating-badge">
-                    <span className="heritage-badge-sparkle">✦</span>
-                    <span>EST. 1980 &bull; FLAGSHIP SUITE</span>
+                    <span>Since 1980</span>
                   </div>
                 </div>
               </div>
