@@ -1,8 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { 
   MapPin, 
-  Calendar as CalendarIcon, 
-  User, 
   Sparkles, 
   Check, 
   ChevronRight, 
@@ -52,30 +50,6 @@ const CATEGORIES = CATEGORY_DEFINITIONS.map((cat) => ({
 
 const ALL_SERVICES = CATEGORIES.flatMap((c) => c.services);
 
-const DOCTORS = [
-  // Trivandrum & Bangalore
-  { id: 'yogiraj', name: 'Dr. K. Yogiraj', role: 'Chairman & Director', branches: ['bangalore', 'trivandrum'] },
-
-  // Bangalore Clinic Specialists
-  { id: 'niranjana', name: 'Dr. Niranjana Raj', role: 'Dermatologist & Hair Transplant Surgeon', branches: ['bangalore'] },
-  { id: 'yasmin', name: 'Dr. Yasmin Abdul Rahman', role: 'Dermatologist & Hair Transplant Surgeon', branches: ['bangalore'] },
-  { id: 'vignessh', name: 'Dr. Vignessh Raj', role: 'Dermatologist & Hair Transplant Surgeon (Visiting Consultant)', branches: ['bangalore'] },
-  { id: 'vennela', name: 'Dr. Vennela Reddy', role: 'Dermatologist & Hair Transplant Surgeon', branches: ['bangalore'] },
-
-  // Trivandrum Clinic Specialists
-  { id: 'maya', name: 'Dr. Maya Vincent', role: 'Senior Consultant Dermatologist', branches: ['trivandrum'] },
-  { id: 'sunil', name: 'Dr. Sunil Menon', role: 'Consultant Dermatologist', branches: ['trivandrum'] },
-  { id: 'bismi', name: 'Dr. Bismi Sherief', role: 'Consultant Dermatologist', branches: ['trivandrum'] },
-  { id: 'deepthi', name: 'Dr. Deepthi Benny', role: 'Consultant Dermatologist', branches: ['trivandrum'] },
-  { id: 'ryan', name: 'Dr. Ryan Raju', role: 'Aesthetic Specialist', branches: ['trivandrum'] },
-  { id: 'devi', name: 'Dr. Devi Menon', role: 'Dermatologist & Trichologist', branches: ['trivandrum'] },
-  { id: 'shruthi', name: 'Dr. Shruthi S Kumar', role: 'Consultant Dermatologist', branches: ['trivandrum'] },
-  { id: 'amy', name: 'Dr. Amy Mary Sebastian', role: 'Clinical Consultant', branches: ['trivandrum'] },
-  { id: 'hridya', name: 'Dr. Hridya K', role: 'Consultant Dermatologist', branches: ['trivandrum'] }
-];
-
-
-
 export default function BookingWidget({ onClose, initialBranch, initialCategory, initialService }: BookingWidgetProps) {
   const dispatch = useAppDispatch();
   const {
@@ -83,8 +57,6 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
     branch,
     category,
     service,
-    doctor,
-    date,
     patientName,
     patientPhone,
     patientEmail,
@@ -93,17 +65,12 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
     isSuccess,
     submitting
   } = useAppSelector((state) => state.booking);
-  const timeSlot = 'Flexible';
 
   const selectedServiceRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    // 1. Resolve Branch & Doctor (Doctors are filtered only by clinic branch, no procedure mapping)
+    // 1. Resolve Branch
     const branchValue = initialBranch || 'trivandrum';
-    const branchDocs = DOCTORS.filter(d => d.branches.includes(branchValue));
-    const doctorValue = branchDocs.some(d => d.id === doctor)
-      ? doctor
-      : (branchDocs.length > 0 ? branchDocs[0].id : 'yogiraj');
 
     // 2. Resolve Category: prioritize the category that owns initialService
     let resolvedCategory = initialCategory;
@@ -127,8 +94,7 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
       step: initialService ? 2 : 1,
       branch: branchValue,
       category: resolvedCategory,
-      service: resolvedService,
-      doctor: doctorValue
+      service: resolvedService
     }));
   }, [dispatch, initialBranch, initialCategory, initialService]);
 
@@ -139,12 +105,11 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
     }
   }, [step, category, service]);
 
-  // Filtered lists (Treatments and Doctors available at chosen clinic location)
+  // Filtered list (Treatments available at chosen clinic location)
   const categoryServices = CATEGORIES.find(c => c.id === category)?.services || [];
   const availableServices = categoryServices.filter(s => !s.branch || s.branch === branch || s.branch === 'both');
-  const availableDoctors = DOCTORS.filter(d => d.branches.includes(branch));
 
-  // Select first service in new category without resetting doctor
+  // Select first service in new category
   const handleCategoryChange = (catId: string) => {
     const rawServices = CATEGORIES.find(c => c.id === catId)?.services || [];
     const validServices = rawServices.filter(s => !s.branch || s.branch === branch || s.branch === 'both');
@@ -154,13 +119,6 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
 
   const handleNext = () => {
     if (step === 3) {
-      // Validate date
-      if (!date) {
-        alert('Please select a preferred date.');
-        return;
-      }
-    }
-    if (step === 4) {
       // Validate patient details
       if (!patientName.trim()) {
         alert('Please enter patient name.');
@@ -188,7 +146,6 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
     dispatch(setBookingSubmitting(true));
     const branchName = BRANCHES.find(b => b.id === branch)?.name || branch;
     const servName = ALL_SERVICES.find(s => s.id === service)?.name || availableServices.find(s => s.id === service)?.name || service;
-    const docName = DOCTORS.find(d => d.id === doctor)?.name || doctor;
 
     fetch(`${API_BASE_URL}/leads`, {
       method: 'POST',
@@ -200,9 +157,6 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
         branch: branchName,
         type: 'Appointment',
         service_requested: servName,
-        doctor_requested: docName,
-        preferred_date: date,
-        preferred_time: timeSlot,
         medical_history: patientNotes
       })
     })
@@ -222,17 +176,9 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
       });
   };
 
-  // Get tomorrow's date for date picker min value
-  const getMinDate = () => {
-    const today = new Date();
-    today.setDate(today.getDate() + 1);
-    return today.toISOString().split('T')[0];
-  };
-
   if (isSuccess) {
     const branchDetail = BRANCHES.find(b => b.id === branch);
     const selectedService = ALL_SERVICES.find(s => s.id === service) || availableServices.find(s => s.id === service);
-    const selectedDoctor = DOCTORS.find(d => d.id === doctor);
 
     return (
       <div className="glass animate-fade-in" style={{ padding: '40px', borderRadius: '12px', border: '1px solid var(--gold-400)' }}>
@@ -288,16 +234,8 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
               <span style={{ fontWeight: '500', color: 'var(--charcoal)' }}>{branchDetail?.name}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--muted-charcoal)', fontSize: '0.9rem' }}>Specialist Doctor</span>
-              <span style={{ fontWeight: '500', color: 'var(--charcoal)' }}>{selectedDoctor?.name} ({selectedDoctor?.role})</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--muted-charcoal)', fontSize: '0.9rem' }}>Treatment</span>
               <span style={{ fontWeight: '500', color: 'var(--charcoal)' }}>{selectedService?.name}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #f0edf0', paddingTop: '12px', marginTop: '4px' }}>
-              <span style={{ color: 'var(--muted-charcoal)', fontSize: '0.9rem' }}>Preferred Date</span>
-              <span style={{ fontWeight: '600', color: 'var(--plum-800)' }}>{date}</span>
             </div>
           </div>
         </div>
@@ -305,7 +243,7 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
           <button 
             onClick={() => {
-              const text = encodeURIComponent(`Hi, I just booked an appointment at YCDC. Receipt ID: ${bookingId}. Name: ${patientName}. Service: ${selectedService?.name}. Date: ${date} at ${timeSlot}. Please confirm.`);
+              const text = encodeURIComponent(`Hi, I just booked an appointment at YCDC. Receipt ID: ${bookingId}. Name: ${patientName}. Branch: ${branchDetail?.name}. Service: ${selectedService?.name}. Please confirm.`);
               window.open(`https://wa.me/917593864264?text=${text}`, '_blank');
             }} 
             className="btn btn-accent"
@@ -368,7 +306,7 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
       {/* Progress Bar */}
       <div style={{ display: 'flex', height: '4px', backgroundColor: '#E2DCD2' }}>
         <div style={{ 
-          width: `${(step / 5) * 100}%`, 
+          width: `${(step / 3) * 100}%`, 
           backgroundColor: '#536B4C', 
           transition: 'width 0.4s ease' 
         }} />
@@ -386,14 +324,12 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
                 <div 
                   key={b.id}
                   onClick={() => {
-                    const branchDocs = DOCTORS.filter(d => d.branches.includes(b.id));
-                    const nextDoctor = branchDocs.some(d => d.id === doctor) ? doctor : (branchDocs[0]?.id || 'yogiraj');
                     const catServices = CATEGORIES.find(c => c.id === category)?.services || [];
                     const validServices = catServices.filter(s => !s.branch || s.branch === b.id || s.branch === 'both');
                     const nextService = validServices.some(s => s.id === service)
                       ? service
                       : (validServices[0]?.id || catServices[0]?.id || service);
-                    dispatch(setBookingSelection({ branch: b.id, doctor: nextDoctor, service: nextService }));
+                    dispatch(setBookingSelection({ branch: b.id, service: nextService }));
                   }}
                   style={{
                     padding: '20px',
@@ -511,98 +447,7 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
         {step === 3 && (
           <div className="animate-fade-in">
             <h5 style={{ fontSize: '1.25rem', fontFamily: 'var(--font-serif)', color: '#536B4C', marginBottom: '16px', fontWeight: 600 }}>
-              Step 3: Select Doctor & Schedule
-            </h5>
-            
-            <div className="form-group">
-              <label className="form-label">Specialist Doctor</label>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '260px', overflowY: 'auto', paddingRight: '4px', marginBottom: '20px' }}>
-                {availableDoctors.length > 0 ? (
-                  availableDoctors.map((d) => (
-                    <div
-                      key={d.id}
-                      onClick={() => dispatch(setBookingSelection({ doctor: d.id }))}
-                      style={{
-                        padding: '14px 18px',
-                        borderRadius: '10px',
-                        border: doctor === d.id ? '2px solid #536B4C' : '1.5px solid #E2DCD2',
-                        backgroundColor: doctor === d.id ? 'rgba(83, 107, 76, 0.06)' : 'white',
-                        cursor: 'pointer',
-                        transition: 'all 0.2s ease',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '12px'
-                      }}
-                    >
-                      <div style={{
-                        width: '36px',
-                        height: '36px',
-                        borderRadius: '50%',
-                        backgroundColor: '#536B4C',
-                        color: 'white',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '0.85rem',
-                        fontWeight: 'bold',
-                        flexShrink: 0
-                      }}>
-                        <User size={18} />
-                      </div>
-                      <div style={{ textAlign: 'left', flex: 1 }}>
-                        <span style={{ fontSize: '0.95rem', fontWeight: '700', color: doctor === d.id ? '#536B4C' : '#242923' }}>{d.name}</span>
-                        <span style={{ fontSize: '0.82rem', color: '#565F55', marginLeft: '8px' }}>({d.role})</span>
-                      </div>
-                      {doctor === d.id && <Check size={18} style={{ color: '#536B4C' }} />}
-                    </div>
-                  ))
-                ) : (
-                  <div
-                    onClick={() => dispatch(setBookingSelection({ doctor: 'yogiraj' }))}
-                    style={{
-                      padding: '14px 18px',
-                      borderRadius: '10px',
-                      border: '2px solid #536B4C',
-                      backgroundColor: 'rgba(83, 107, 76, 0.06)',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '12px'
-                    }}
-                  >
-                    <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: '#536B4C', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <User size={18} />
-                    </div>
-                    <div style={{ textAlign: 'left', flex: 1 }}>
-                      <span style={{ fontSize: '0.95rem', fontWeight: '700', color: '#536B4C' }}>Dr. K. Yogiraj</span>
-                      <span style={{ fontSize: '0.82rem', color: '#565F55', marginLeft: '8px' }}>(Chairman & Director)</span>
-                    </div>
-                    <Check size={18} style={{ color: '#536B4C' }} />
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <CalendarIcon size={16} /> Select Date
-              </label>
-              <input 
-                type="date" 
-                min={getMinDate()}
-                value={date}
-                onChange={(e) => dispatch(setBookingField({ field: 'date', value: e.target.value }))}
-                className="form-input" 
-                style={{ width: '100%', boxSizing: 'border-box' }}
-              />
-            </div>
-          </div>
-        )}
-
-        {step === 4 && (
-          <div className="animate-fade-in">
-            <h5 style={{ fontSize: '1.25rem', fontFamily: 'var(--font-serif)', color: '#536B4C', marginBottom: '16px', fontWeight: 600 }}>
-              Step 4: Contact & Details
+              Step 3: Contact & Details
             </h5>
             
             <div className="form-group">
@@ -681,7 +526,7 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
             </button>
           )}
           
-          {step < 4 ? (
+          {step < 3 ? (
             <button 
               type="button" 
               onClick={handleNext} 
