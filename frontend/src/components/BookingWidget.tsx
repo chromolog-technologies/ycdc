@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { 
   MapPin, 
+  Calendar as CalendarIcon,
   Sparkles, 
   Check, 
   ChevronRight, 
@@ -57,6 +58,7 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
     branch,
     category,
     service,
+    date,
     patientName,
     patientPhone,
     patientEmail,
@@ -138,6 +140,10 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!date) {
+      alert('Please select a preferred date.');
+      return;
+    }
     if (!patientName.trim() || !patientPhone.trim() || patientPhone.length < 10) {
       alert('Please fill out patient name and a valid phone number.');
       return;
@@ -157,6 +163,8 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
         branch: branchName,
         type: 'Appointment',
         service_requested: servName,
+        preferred_date: date,
+        preferred_time: 'Flexible',
         medical_history: patientNotes
       })
     })
@@ -174,6 +182,13 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
         dispatch(setBookingSubmitting(false));
         alert('Server error occurred. Please try again.');
       });
+  };
+
+  // Get tomorrow's date for date picker min value
+  const getMinDate = () => {
+    const today = new Date();
+    today.setDate(today.getDate() + 1);
+    return today.toISOString().split('T')[0];
   };
 
   if (isSuccess) {
@@ -237,13 +252,17 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
               <span style={{ color: 'var(--muted-charcoal)', fontSize: '0.9rem' }}>Treatment</span>
               <span style={{ fontWeight: '500', color: 'var(--charcoal)' }}>{selectedService?.name}</span>
             </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #f0edf0', paddingTop: '12px', marginTop: '4px' }}>
+              <span style={{ color: 'var(--muted-charcoal)', fontSize: '0.9rem' }}>Preferred Date</span>
+              <span style={{ fontWeight: '600', color: 'var(--plum-800)' }}>{date}</span>
+            </div>
           </div>
         </div>
 
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
           <button 
             onClick={() => {
-              const text = encodeURIComponent(`Hi, I just booked an appointment at YCDC. Receipt ID: ${bookingId}. Name: ${patientName}. Branch: ${branchDetail?.name}. Service: ${selectedService?.name}. Please confirm.`);
+              const text = encodeURIComponent(`Hi, I just booked an appointment at YCDC. Receipt ID: ${bookingId}. Name: ${patientName}. Branch: ${branchDetail?.name}. Service: ${selectedService?.name}. Preferred Date: ${date}. Please confirm.`);
               window.open(`https://wa.me/917593864264?text=${text}`, '_blank');
             }} 
             className="btn btn-accent"
@@ -261,17 +280,18 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
   }
 
   return (
-    <div className="glass" style={{ borderRadius: '16px', overflow: 'hidden', boxShadow: '0 20px 50px rgba(0,0,0,0.22)', background: '#ffffff' }}>
+    <div className="glass" style={{ borderRadius: '16px', overflow: 'hidden', boxShadow: '0 20px 50px rgba(0,0,0,0.22)', background: '#ffffff', display: 'flex', flexDirection: 'column', maxHeight: '88vh' }}>
       {/* Widget Header */}
       <div 
         className="plum-gradient" 
         style={{ 
           background: 'linear-gradient(135deg, #536B4C 0%, #43583E 100%)', 
-          padding: 'clamp(16px, 3.5vw, 24px) clamp(16px, 4vw, 30px)', 
+          padding: 'clamp(14px, 3vw, 20px) clamp(16px, 4vw, 30px)', 
           color: 'white', 
           display: 'flex', 
           justifyContent: 'space-between', 
-          alignItems: 'center' 
+          alignItems: 'center',
+          flexShrink: 0
         }}
       >
         <div>
@@ -304,7 +324,7 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
       </div>
 
       {/* Progress Bar */}
-      <div style={{ display: 'flex', height: '4px', backgroundColor: '#E2DCD2' }}>
+      <div style={{ display: 'flex', height: '4px', backgroundColor: '#E2DCD2', flexShrink: 0 }}>
         <div style={{ 
           width: `${(step / 3) * 100}%`, 
           backgroundColor: '#536B4C', 
@@ -312,8 +332,8 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
         }} />
       </div>
 
-      {/* Form Steps */}
-      <div style={{ padding: 'clamp(20px, 4vw, 32px) clamp(16px, 4vw, 36px)', textAlign: 'left' }}>
+      {/* Form Steps (scrollable middle) */}
+      <div style={{ padding: 'clamp(16px, 3vw, 22px) clamp(16px, 4vw, 32px)', textAlign: 'left', flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {step === 1 && (
           <div className="animate-fade-in">
             <h5 style={{ fontSize: '1.25rem', fontFamily: 'var(--font-serif)', color: '#536B4C', marginBottom: '16px', fontWeight: 600 }}>
@@ -404,9 +424,9 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
               </div>
             </div>
 
-            <div className="form-group">
+            <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label">Available Treatments</label>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '280px', overflowY: 'auto', paddingRight: '4px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '196px', overflowY: 'auto', paddingRight: '4px' }}>
                 {availableServices.map((s) => {
                   const isSelected = service === s.id;
                   return (
@@ -415,7 +435,7 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
                       ref={isSelected ? selectedServiceRef : null}
                       onClick={() => dispatch(setBookingSelection({ service: s.id }))}
                       style={{
-                        padding: '14px 18px',
+                        padding: '11px 16px',
                         borderRadius: '10px',
                         border: isSelected ? '2px solid #536B4C' : '1.5px solid #E2DCD2',
                         backgroundColor: isSelected ? 'rgba(83, 107, 76, 0.08)' : 'white',
@@ -424,7 +444,8 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
-                        boxShadow: isSelected ? '0 2px 8px rgba(83, 107, 76, 0.12)' : 'none'
+                        boxShadow: isSelected ? '0 2px 8px rgba(83, 107, 76, 0.12)' : 'none',
+                        flexShrink: 0
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', textAlign: 'left', flex: 1 }}>
@@ -494,6 +515,21 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
               </div>
             </div>
 
+            <div className="form-group">
+              <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <CalendarIcon size={16} /> Preferred Date
+              </label>
+              <input 
+                type="date" 
+                min={getMinDate()}
+                value={date}
+                onChange={(e) => dispatch(setBookingField({ field: 'date', value: e.target.value }))}
+                className="form-input" 
+                style={{ width: '100%', boxSizing: 'border-box' }}
+                required
+              />
+            </div>
+
             <div className="form-group" style={{ marginBottom: 0 }}>
               <label className="form-label">Describe Skin / Hair Concerns</label>
               <textarea 
@@ -501,52 +537,53 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
                 value={patientNotes}
                 onChange={(e) => dispatch(setBookingField({ field: 'patientNotes', value: e.target.value }))}
                 className="form-textarea"
-                style={{ width: '100%', boxSizing: 'border-box', minHeight: '110px' }}
+                style={{ width: '100%', boxSizing: 'border-box', minHeight: '90px' }}
               />
             </div>
           </div>
         )}
+      </div>
 
-        {/* Step Navigation */}
-        <div style={{ 
-          display: 'flex', 
-          justifyContent: step > 1 ? 'space-between' : 'flex-end', 
-          marginTop: '28px', 
-          paddingTop: '20px', 
-          borderTop: '1px solid #E2DCD2' 
-        }}>
-          {step > 1 && (
-            <button 
-              type="button" 
-              onClick={handleBack} 
-              className="btn btn-outline"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
-            >
-              <ChevronLeft size={16} /> Back
-            </button>
-          )}
-          
-          {step < 3 ? (
-            <button 
-              type="button" 
-              onClick={handleNext} 
-              className="btn btn-primary"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
-            >
-              Next <ChevronRight size={16} />
-            </button>
-          ) : (
-            <button 
-              type="button" 
-              onClick={handleSubmit}
-              disabled={submitting}
-              className="btn btn-primary"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
-            >
-              {submitting ? 'Confirming...' : 'Confirm Reservation'} <Check size={16} />
-            </button>
-          )}
-        </div>
+      {/* Pinned Step Navigation Footer */}
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: step > 1 ? 'space-between' : 'flex-end', 
+        padding: '14px clamp(16px, 4vw, 32px)', 
+        borderTop: '1px solid #E2DCD2',
+        backgroundColor: '#FFFFFF',
+        flexShrink: 0
+      }}>
+        {step > 1 && (
+          <button 
+            type="button" 
+            onClick={handleBack} 
+            className="btn btn-outline"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
+          >
+            <ChevronLeft size={16} /> Back
+          </button>
+        )}
+        
+        {step < 3 ? (
+          <button 
+            type="button" 
+            onClick={handleNext} 
+            className="btn btn-primary"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
+          >
+            Next <ChevronRight size={16} />
+          </button>
+        ) : (
+          <button 
+            type="button" 
+            onClick={handleSubmit}
+            disabled={submitting}
+            className="btn btn-primary"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
+          >
+            {submitting ? 'Confirming...' : 'Confirm Reservation'} <Check size={16} />
+          </button>
+        )}
       </div>
     </div>
   );

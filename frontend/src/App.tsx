@@ -994,7 +994,7 @@ function AppContent() {
           zIndex: 10000,
           padding: '20px'
         }}>
-          <div style={{ width: '100%', maxWidth: '600px', maxHeight: '92vh', overflowY: 'auto', borderRadius: '16px' }}>
+          <div style={{ width: '100%', maxWidth: '600px', maxHeight: '90vh', display: 'flex', flexDirection: 'column', borderRadius: '16px', overflow: 'hidden' }}>
             <BookingWidget
               onClose={() => dispatch(closeBookingModal())}
               initialBranch={bookingPrefills.branch}
