@@ -1113,7 +1113,7 @@ export default function AdminPortal() {
 
   // --- RENDER MAIN ADMIN DASHBOARD ---
   return (
-    <div style={{ backgroundColor: 'var(--silk-100)', minHeight: '100vh', padding: '40px 0' }}>
+    <div style={{ backgroundColor: '#F7F4EE', height: '100vh', width: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
       
       {/* Toast Alert */}
       {toast && (
@@ -1136,44 +1136,49 @@ export default function AdminPortal() {
         </div>
       )}
 
-      <div className="container" style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 80px)' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', minHeight: 0 }}>
         
-        {/* User Status Bar */}
-        <div className="glass-dark" style={{ padding: '16px 24px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.08)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', marginBottom: '24px', color: 'white', flexShrink: 0 }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h5 style={{ margin: 0, color: 'white', fontWeight: 'bold', fontSize: '1rem' }}>{user.name}</h5>
-              <span className="badge badge-plum" style={{ fontSize: '0.65rem', padding: '3px 8px', backgroundColor: 'var(--plum-900)', color: 'var(--gold-300)' }}>
-                {user.roles[0].toUpperCase()}
-              </span>
+        {/* Full-width Top Header Bar */}
+        <div style={{ padding: '12px 24px', background: 'linear-gradient(135deg, #3A4C35 0%, #536B4C 100%)', borderBottom: '1px solid rgba(255,255,255,0.12)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', color: 'white', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
+            <a href="/" aria-label="YCDC Home" style={{ display: 'inline-flex', alignItems: 'center', backgroundColor: '#FFFFFF', padding: '4px 10px', borderRadius: '8px' }}>
+              <img src="/ycdc-logo.png" alt="YCDC" style={{ height: '30px', width: 'auto', objectFit: 'contain', display: 'block' }} />
+            </a>
+            <div style={{ borderLeft: '1px solid rgba(255,255,255,0.2)', paddingLeft: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <h5 style={{ margin: 0, color: 'white', fontWeight: 'bold', fontSize: '0.96rem' }}>{user.name}</h5>
+                <span className="badge badge-plum" style={{ fontSize: '0.62rem', padding: '2px 8px', backgroundColor: 'rgba(255,255,255,0.15)', color: '#F5E7B8', border: '1px solid rgba(245,231,184,0.35)' }}>
+                  {user.roles[0].toUpperCase()}
+                </span>
+              </div>
+              <p style={{ margin: '2px 0 0', fontSize: '0.76rem', color: 'rgba(255,255,255,0.75)' }}>
+                Assigned Access Scope: <strong style={{ color: 'white' }}>{formatBranchName(user.branch)}</strong>
+              </p>
             </div>
-            <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'rgba(255,255,255,0.6)' }}>
-              Assigned Access Scope: <strong style={{ color: 'white' }}>{formatBranchName(user.branch)}</strong>
-            </p>
           </div>
-          <div style={{ display: 'flex', gap: '12px' }}>
+          <div style={{ display: 'flex', gap: '10px' }}>
             <button
               onClick={() => { void silentReload.current().then(() => showToastMessage('Data refreshed')); }}
               className="btn btn-outline-white"
-              style={{ padding: '8px 16px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '8px' }}
+              style={{ padding: '7px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}
             >
               Refresh <RefreshCw size={14} />
             </button>
             <button 
               onClick={handleLogout}
               className="btn btn-outline-white" 
-              style={{ padding: '8px 16px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '8px' }}
+              style={{ padding: '7px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}
             >
               Sign Out <LogOut size={14} />
             </button>
           </div>
         </div>
 
-        {/* Layout: Sidebar & Content Panel */}
-        <div style={{ display: 'flex', gap: '30px', flex: 1, minHeight: 0, alignItems: 'stretch' }}>
+        {/* Full-screen Body: Docked Sidebar & Main Workspace */}
+        <div style={{ display: 'flex', flex: 1, minHeight: 0, width: '100%', alignItems: 'stretch', overflow: 'hidden' }}>
           
-          {/* Sidebar Menu (Fixed Left) */}
-          <div className="glass" style={{ width: '240px', flexShrink: 0, borderRadius: '12px', padding: '15px', display: 'flex', flexDirection: 'column', gap: '8px', border: '1px solid var(--silk-200)', height: '100%', overflowY: 'auto' }}>
+          {/* Docked Left Sidebar */}
+          <div style={{ width: '248px', flexShrink: 0, backgroundColor: '#FFFFFF', borderRight: '1px solid var(--silk-200)', padding: '14px 12px', display: 'flex', flexDirection: 'column', gap: '4px', height: '100%', overflowY: 'auto' }}>
             <span style={{ fontSize: '0.7rem', color: 'var(--muted-charcoal)', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em', padding: '10px 12px 4px' }}>Overview</span>
             
             <button 
@@ -1340,7 +1345,7 @@ export default function AdminPortal() {
           </div>
 
           {/* Main Content Workspace Panel (Scrollable Right) */}
-          <div className="glass" style={{ flex: 1, borderRadius: '12px', border: '1px solid var(--silk-200)', backgroundColor: 'white', padding: '30px', boxShadow: 'var(--shadow-sm)', height: '100%', overflowY: 'auto' }}>
+          <div style={{ flex: 1, minWidth: 0, backgroundColor: '#FFFFFF', padding: '24px 32px', height: '100%', overflowY: 'auto' }}>
             
             {loading ? (
               <div style={{ padding: '60px 0', textAlign: 'center', color: 'var(--muted-charcoal)' }}>
@@ -2013,8 +2018,8 @@ export default function AdminPortal() {
                           )}
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '330px 1fr', gap: '24px', alignItems: 'start' }}>
-                          <div style={{ borderRight: '1px solid var(--silk-200)', paddingRight: '16px', maxHeight: '560px', overflowY: 'auto' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 360px) 1fr', gap: '28px', alignItems: 'start', minHeight: 0 }}>
+                          <div style={{ borderRight: '1px solid var(--silk-200)', paddingRight: '16px', maxHeight: 'calc(100vh - 300px)', overflowY: 'auto' }}>
                             {filteredLeads.length === 0 ? (
                               <p style={{ textAlign: 'center', color: 'var(--muted-charcoal)', padding: '40px 0' }}>No leads match these filters.</p>
                             ) : (
