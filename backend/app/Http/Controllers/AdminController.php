@@ -502,6 +502,10 @@ class AdminController extends Controller
     {
         $status = $request->query('status');
         $type = $request->query('type');
+        $source = $request->query('source');
+        $temperature = $request->query('temperature');
+        $search = trim((string) $request->query('q', ''));
+        $followUp = $request->query('follow_up');
 
         $query = Lead::orderBy('created_at', 'desc');
 
@@ -511,10 +515,82 @@ class AdminController extends Controller
         if ($type) {
             $query->where('type', $type);
         }
+        if ($source) {
+            $query->where('source', $source);
+        }
+        if ($temperature) {
+            $query->where('temperature', $temperature);
+        }
+        if ($followUp === 'due') {
+            $query->whereNotNull('follow_up_date')
+                ->whereDate('follow_up_date', '<=', now()->toDateString())
+                ->whereNotIn('status', ['Converted', 'Not Interested', 'Closed']);
+        }
+        if ($search !== '') {
+            $like = '%' . $search . '%';
+            $query->where(function ($q) use ($like) {
+                $q->where('patient_name', 'like', $like)
+                    ->orWhere('patient_phone', 'like', $like)
+                    ->orWhere('service_requested', 'like', $like)
+                    ->orWhere('notes', 'like', $like);
+            });
+        }
 
         $leads = $query->get();
 
-        return view('admin.leads', compact('leads'));
+        $summary = [
+            'total' => Lead::count(),
+            'hot' => Lead::where('temperature', 'Hot')->count(),
+            'warm' => Lead::where('temperature', 'Warm')->count(),
+            'cold' => Lead::where('temperature', 'Cold')->count(),
+            'appointment_given' => Lead::where('status', 'Appointment Given')->count(),
+            'follow_up_due' => Lead::whereNotNull('follow_up_date')
+                ->whereDate('follow_up_date', '<=', now()->toDateString())
+                ->whereNotIn('status', ['Converted', 'Not Interested', 'Closed'])
+                ->count(),
+        ];
+
+        return view('admin.leads', compact('leads', 'summary'));
+    }
+
+    public function createLead()
+    {
+        return view('admin.lead_form');
+    }
+
+    public function storeLead(Request $request)
+    {
+        $validated = $request->validate([
+            'patient_name' => 'required|string|max:255',
+            'patient_phone' => 'required|string|max:100',
+            'patient_email' => 'nullable|email|max:255',
+            'branch' => 'required|string|max:255',
+            'type' => 'required|string|in:' . implode(',', Lead::TYPES),
+            'source' => 'required|string|in:' . implode(',', Lead::SOURCES),
+            'temperature' => 'required|string|in:' . implode(',', Lead::TEMPERATURES),
+            'status' => 'required|string|in:' . implode(',', Lead::STATUSES),
+            'service_requested' => 'nullable|string|max:255',
+            'doctor_requested' => 'nullable|string|max:255',
+            'preferred_date' => 'nullable|string|max:255',
+            'preferred_time' => 'nullable|string|max:255',
+            'concern_type' => 'nullable|string|max:255',
+            'follow_up_date' => 'nullable|date',
+            'assigned_to' => 'nullable|string|max:255',
+            'medical_history' => 'nullable|string',
+            'notes' => 'nullable|string',
+        ]);
+
+        if (!Lead::branchCodeFor($validated['branch'])) {
+            return back()->withErrors(['branch' => 'Please choose a valid clinic branch.'])->withInput();
+        }
+
+        if ($validated['status'] !== 'Pending' || !empty($validated['notes'])) {
+            $validated['last_contacted_at'] = now();
+        }
+
+        $lead = Lead::create($validated);
+
+        return redirect()->route('admin.leads.view', $lead->id)->with('success', 'Lead added to CRM successfully!');
     }
 
     public function viewLead($id)
@@ -526,19 +602,45 @@ class AdminController extends Controller
     public function updateLeadStatus(Request $request, $id)
     {
         $lead = Lead::findOrFail($id);
-        $request->validate(['status' => 'required|string|in:Pending,Contacted,Confirmed,Closed']);
-        
-        $lead->update(['status' => $request->status]);
-        
+        $request->validate(['status' => 'required|string|in:' . implode(',', Lead::STATUSES)]);
+
+        $updates = ['status' => $request->status];
+        if (in_array($request->status, ['Contacted', 'Follow-up', 'Appointment Given', 'Confirmed', 'Converted'], true)) {
+            $updates['last_contacted_at'] = now();
+        }
+
+        $lead->update($updates);
+
         return back()->with('success', 'Lead status updated to ' . $request->status);
     }
 
     public function updateLeadNotes(Request $request, $id)
     {
         $lead = Lead::findOrFail($id);
-        $lead->update(['notes' => $request->notes]);
-        
-        return back()->with('success', 'Notes saved successfully.');
+        $lead->update([
+            'notes' => $request->notes,
+            'last_contacted_at' => now(),
+        ]);
+
+        return back()->with('success', 'Call remarks saved successfully.');
+    }
+
+    public function updateLeadCrm(Request $request, $id)
+    {
+        $lead = Lead::findOrFail($id);
+        $validated = $request->validate([
+            'source' => 'required|string|in:' . implode(',', Lead::SOURCES),
+            'temperature' => 'required|string|in:' . implode(',', Lead::TEMPERATURES),
+            'status' => 'required|string|in:' . implode(',', Lead::STATUSES),
+            'follow_up_date' => 'nullable|date',
+            'assigned_to' => 'nullable|string|max:255',
+            'notes' => 'nullable|string',
+        ]);
+
+        $validated['last_contacted_at'] = now();
+        $lead->update($validated);
+
+        return back()->with('success', 'Lead CRM details updated successfully.');
     }
 
     public function deleteLead($id)

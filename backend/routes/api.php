@@ -65,6 +65,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/admin/leads/{id}', [LeadCrudController::class, 'update']);
         Route::put('/admin/leads/{id}/status', [LeadCrudController::class, 'updateStatus']);
         Route::put('/admin/leads/{id}/notes', [LeadCrudController::class, 'updateNotes']);
+        Route::put('/admin/leads/{id}/crm', [LeadCrudController::class, 'updateCrm']);
         Route::delete('/admin/leads/{id}', [LeadCrudController::class, 'destroy']);
     });
 });

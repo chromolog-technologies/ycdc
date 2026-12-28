@@ -106,6 +106,7 @@ class ApiController extends Controller
             'patient_email' => $request->input('patient_email'),
             'branch' => $request->input('branch'),
             'type' => $request->input('type'),
+            'source' => 'Website',
             'service_requested' => $request->input('service_requested'),
             'doctor_requested' => $request->input('doctor_requested'),
             'preferred_date' => $request->input('preferred_date'),
@@ -114,6 +115,7 @@ class ApiController extends Controller
             'medical_history' => $request->input('medical_history'),
             'photo_attached' => $photoName,
             'status' => 'Pending',
+            'temperature' => 'Warm',
             'notes' => $request->input('notes'),
         ]);
 

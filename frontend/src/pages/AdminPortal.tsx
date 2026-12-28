@@ -43,8 +43,15 @@ export default function AdminPortal() {
   // Active section tab
   const [activeTab, setActiveTab] = useState<'dashboard' | 'crm' | 'doctors' | 'testimonials' | 'treatments' | 'carecategories' | 'gallery' | 'journey' | 'blogs' | 'casestudies' | 'resultarchives' | 'seo'>('dashboard');
   
-  // CRM sub-tabs
-  const [subCrmTab, setSubCrmTab] = useState<'appointments' | 'screenings' | 'contacts' | 'careers'>('appointments');
+  // CRM sub-tabs & filters
+  const [subCrmTab, setSubCrmTab] = useState<'all' | 'whatsapp' | 'calls' | 'appointments' | 'screenings' | 'contacts' | 'careers'>('all');
+  const [crmTempFilter, setCrmTempFilter] = useState<'All' | 'Hot' | 'Warm' | 'Cold'>('All');
+  const [crmStatusFilter, setCrmStatusFilter] = useState<string>('All');
+  const [crmSearch, setCrmSearch] = useState<string>('');
+  const [leadFollowUpDate, setLeadFollowUpDate] = useState('');
+  const [leadAssignedTo, setLeadAssignedTo] = useState('');
+  const [leadSource, setLeadSource] = useState('Website');
+  const [leadTemperature, setLeadTemperature] = useState('Warm');
 
   // Data lists
   const [leads, setLeads] = useState<any[]>([]);
@@ -227,14 +234,52 @@ export default function AdminPortal() {
     }
   };
 
-  const saveLeadNotes = async (id: number) => {
+  const updateLeadCrmField = async (id: number, updates: Record<string, unknown>, msg = 'Lead CRM updated') => {
     try {
-      await leadService.updateLeadNotesAdmin(id, leadNotes);
-      showToastMessage('Notes saved successfully');
+      const res = await leadService.updateLeadCrmAdmin(id, updates);
+      const updated = res.data || res;
+      if (selectedLead && selectedLead.id === id) {
+        setSelectedLead(updated);
+        if (updated.follow_up_date !== undefined) setLeadFollowUpDate(updated.follow_up_date || '');
+        if (updated.assigned_to !== undefined) setLeadAssignedTo(updated.assigned_to || '');
+        if (updated.source) setLeadSource(updated.source);
+        if (updated.temperature) setLeadTemperature(updated.temperature);
+      }
+      showToastMessage(msg);
       loadAllData();
     } catch (err) {
       console.error(err);
     }
+  };
+
+  const selectLeadForCrm = (lead: any) => {
+    setSelectedLead(lead);
+    setLeadNotes(lead.notes || '');
+    setLeadFollowUpDate(lead.follow_up_date || '');
+    setLeadAssignedTo(lead.assigned_to || '');
+    setLeadSource(lead.source || 'Website');
+    setLeadTemperature(lead.temperature || 'Warm');
+  };
+
+  const getWhatsAppHref = (phone: string) => {
+    const digits = (phone || '').replace(/\D/g, '');
+    const normalized = digits.length === 10 ? `91${digits}` : digits;
+    return `https://wa.me/${normalized}`;
+  };
+
+  const getTempBadgeStyle = (temp?: string) => {
+    if (temp === 'Hot') return { backgroundColor: '#fee2e2', color: '#b91c1c' };
+    if (temp === 'Cold') return { backgroundColor: '#dbeafe', color: '#1d4ed8' };
+    return { backgroundColor: '#fef3c7', color: '#b45309' };
+  };
+
+  const getStatusBadgeStyle = (status?: string) => {
+    if (status === 'Pending') return { backgroundColor: '#fef3c7', color: '#b45309' };
+    if (status === 'Contacted') return { backgroundColor: '#dbeafe', color: '#1d4ed8' };
+    if (status === 'Follow-up') return { backgroundColor: '#ede9fe', color: '#6d28d9' };
+    if (status === 'Appointment Given' || status === 'Confirmed' || status === 'Converted') return { backgroundColor: '#dcfce7', color: '#15803d' };
+    if (status === 'Not Interested') return { backgroundColor: '#fee2e2', color: '#b91c1c' };
+    return { backgroundColor: '#f3f4f6', color: '#374151' };
   };
 
   const deleteLead = async (id: number) => {
@@ -582,6 +627,10 @@ export default function AdminPortal() {
       patient_email: fd.get('patient_email'),
       branch: fd.get('branch'),
       type: fd.get('type') || 'Appointment',
+      source: fd.get('source') || 'Website',
+      temperature: fd.get('temperature') || 'Warm',
+      follow_up_date: fd.get('follow_up_date') || null,
+      assigned_to: fd.get('assigned_to') || null,
       service_requested: fd.get('service_requested'),
       doctor_requested: fd.get('doctor_requested'),
       preferred_date: fd.get('preferred_date'),
@@ -623,22 +672,38 @@ export default function AdminPortal() {
     return 'All Branches (Super Admin)';
   };
 
-  // Leads Sub-filtering
+  // Leads Sub-filtering & Search
   const filteredLeads = leads.filter(l => {
-    if (subCrmTab === 'appointments') {
-      return l.type === 'Appointment';
-    }
-    if (subCrmTab === 'screenings') {
-      return l.type === 'Online Consultation';
-    }
-    if (subCrmTab === 'contacts') {
-      return l.type === 'Contact' && l.concern_type !== 'Careers / Job Application';
-    }
-    if (subCrmTab === 'careers') {
-      return l.type === 'Contact' && l.concern_type === 'Careers / Job Application';
+    const matchesTab = (() => {
+      if (subCrmTab === 'all') return true;
+      if (subCrmTab === 'whatsapp') return l.source === 'WhatsApp' || l.type === 'WhatsApp Enquiry';
+      if (subCrmTab === 'calls') return l.source === 'Phone Call' || l.type === 'Phone Call';
+      if (subCrmTab === 'appointments') return l.type === 'Appointment';
+      if (subCrmTab === 'screenings') return l.type === 'Online Consultation';
+      if (subCrmTab === 'contacts') return l.type === 'Contact' && l.concern_type !== 'Careers / Job Application';
+      if (subCrmTab === 'careers') return l.type === 'Contact' && l.concern_type === 'Careers / Job Application';
+      return true;
+    })();
+    if (!matchesTab) return false;
+    if (crmTempFilter !== 'All' && (l.temperature || 'Warm') !== crmTempFilter) return false;
+    if (crmStatusFilter !== 'All' && l.status !== crmStatusFilter) return false;
+    if (crmSearch.trim()) {
+      const q = crmSearch.trim().toLowerCase();
+      const hay = `${l.patient_name || ''} ${l.patient_phone || ''} ${l.service_requested || ''} ${l.notes || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
     }
     return true;
   });
+
+  const todayIso = new Date().toISOString().split('T')[0];
+  const crmSummary = {
+    total: leads.length,
+    hot: leads.filter(l => l.temperature === 'Hot').length,
+    warm: leads.filter(l => (l.temperature || 'Warm') === 'Warm').length,
+    cold: leads.filter(l => l.temperature === 'Cold').length,
+    appointmentGiven: leads.filter(l => l.status === 'Appointment Given').length,
+    followUpDue: leads.filter(l => l.follow_up_date && l.follow_up_date <= todayIso && !['Converted', 'Not Interested', 'Closed'].includes(l.status)).length
+  };
 
   // Calculate Monthly Statistics for Charts
   const getDonutChartData = () => {
@@ -1344,31 +1409,31 @@ export default function AdminPortal() {
                 {activeTab === 'crm' && (
                   <div>
                     {showAppointmentModal ? (
-                      // Appointment Create/Edit Form (Inline)
+                      // Lead / Appointment Create/Edit Form (Inline)
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--silk-200)', paddingBottom: '14px', marginBottom: '20px' }}>
                           <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', color: 'var(--plum-900)' }}>
-                            {currentAppointment ? 'Edit Appointment/Enquiry Details' : 'Schedule New Appointment'}
+                            {currentAppointment ? 'Edit Lead / Enquiry Details' : 'Add Lead (WhatsApp / Call / Walk-in / Appointment)'}
                           </h4>
                           <button onClick={() => setShowAppointmentModal(false)} className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>Cancel</button>
                         </div>
 
                         <form onSubmit={saveAppointment} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                          <div>
-                            <label className="form-label">Patient / Contact Name</label>
-                            <input type="text" name="patient_name" defaultValue={currentAppointment?.patient_name || ''} required className="form-input" />
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                            <div>
+                              <label className="form-label">Patient / Lead Name</label>
+                              <input type="text" name="patient_name" defaultValue={currentAppointment?.patient_name || ''} required className="form-input" />
+                            </div>
+                            <div>
+                              <label className="form-label">Phone / WhatsApp Number</label>
+                              <input type="text" name="patient_phone" defaultValue={currentAppointment?.patient_phone || ''} required className="form-input" placeholder="10-digit number" />
+                            </div>
                           </div>
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                             <div>
-                              <label className="form-label">Phone Number</label>
-                              <input type="text" name="patient_phone" defaultValue={currentAppointment?.patient_phone || ''} required className="form-input" />
-                            </div>
-                            <div>
-                              <label className="form-label">Email Address</label>
+                              <label className="form-label">Email Address (Optional)</label>
                               <input type="email" name="patient_email" defaultValue={currentAppointment?.patient_email || ''} className="form-input" />
                             </div>
-                          </div>
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                             <div>
                               <label className="form-label">Clinic Branch</label>
                               <select name="branch" defaultValue={currentAppointment?.branch || 'Pattom, Trivandrum'} className="form-select">
@@ -1376,157 +1441,217 @@ export default function AdminPortal() {
                                 <option value="Whitefield, Bangalore">Whitefield, Bangalore</option>
                               </select>
                             </div>
+                          </div>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
+                            <div>
+                              <label className="form-label">Lead Source</label>
+                              <select name="source" defaultValue={currentAppointment?.source || 'WhatsApp'} className="form-select">
+                                {['Website', 'WhatsApp', 'Phone Call', 'Walk-in', 'Instagram', 'Referral', 'Other'].map((src) => (
+                                  <option key={src} value={src}>{src}</option>
+                                ))}
+                              </select>
+                            </div>
                             <div>
                               <label className="form-label">Enquiry Type</label>
-                              <select name="type" defaultValue={currentAppointment?.type || 'Appointment'} className="form-select">
+                              <select name="type" defaultValue={currentAppointment?.type || 'WhatsApp Enquiry'} className="form-select">
+                                <option value="WhatsApp Enquiry">WhatsApp Enquiry</option>
+                                <option value="Phone Call">Phone Call</option>
                                 <option value="Appointment">Appointment Slot</option>
                                 <option value="Online Consultation">Virtual Screening</option>
-                                <option value="Contact">General Contact Message</option>
+                                <option value="Contact">General Contact</option>
+                              </select>
+                            </div>
+                            <div>
+                              <label className="form-label">Temperature</label>
+                              <select name="temperature" defaultValue={currentAppointment?.temperature || 'Warm'} className="form-select">
+                                <option value="Hot">Hot</option>
+                                <option value="Warm">Warm</option>
+                                <option value="Cold">Cold</option>
                               </select>
                             </div>
                           </div>
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
                             <div>
-                              <label className="form-label">Service Requested</label>
-                              <input type="text" name="service_requested" defaultValue={currentAppointment?.service_requested || ''} className="form-input" placeholder="e.g. PRP Hair Growth Therapy" />
+                              <label className="form-label">Pipeline Status</label>
+                              <select name="status" defaultValue={currentAppointment?.status || 'Pending'} className="form-select">
+                                {['Pending', 'Contacted', 'Follow-up', 'Appointment Given', 'Confirmed', 'Converted', 'Not Interested', 'Closed'].map((st) => (
+                                  <option key={st} value={st}>{st}</option>
+                                ))}
+                              </select>
                             </div>
                             <div>
-                              <label className="form-label">Doctor Requested</label>
-                              <input type="text" name="doctor_requested" defaultValue={currentAppointment?.doctor_requested || ''} className="form-input" placeholder="e.g. Dr. Vennela Reddy" />
+                              <label className="form-label">Next Follow-up Date</label>
+                              <input type="date" name="follow_up_date" defaultValue={currentAppointment?.follow_up_date || ''} className="form-input" />
+                            </div>
+                            <div>
+                              <label className="form-label">Assigned To</label>
+                              <input type="text" name="assigned_to" defaultValue={currentAppointment?.assigned_to || user?.name || ''} className="form-input" placeholder="Staff name" />
                             </div>
                           </div>
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                             <div>
-                              <label className="form-label">Preferred Date</label>
+                              <label className="form-label">Treatment / Interest</label>
+                              <input type="text" name="service_requested" defaultValue={currentAppointment?.service_requested || ''} className="form-input" placeholder="e.g. PRP, Acne, Laser" />
+                            </div>
+                            <div>
+                              <label className="form-label">Preferred Date (Optional)</label>
                               <input type="date" name="preferred_date" defaultValue={currentAppointment?.preferred_date || ''} className="form-input" />
                             </div>
-                            <div>
-                              <label className="form-label">Preferred Time Slot</label>
-                              <select name="preferred_time" defaultValue={currentAppointment?.preferred_time || 'Flexible'} className="form-select">
-                                <option value="Flexible">Flexible (Unassigned)</option>
-                                <option value="09:00 AM">09:00 AM</option>
-                                <option value="09:30 AM">09:30 AM</option>
-                                <option value="10:00 AM">10:00 AM</option>
-                                <option value="10:30 AM">10:30 AM</option>
-                                <option value="11:00 AM">11:00 AM</option>
-                                <option value="11:30 AM">11:30 AM</option>
-                                <option value="12:00 PM">12:00 PM</option>
-                                <option value="12:30 PM">12:30 PM</option>
-                                <option value="01:00 PM">01:00 PM</option>
-                                <option value="01:30 PM">01:30 PM</option>
-                                <option value="02:00 PM">02:00 PM</option>
-                                <option value="02:30 PM">02:30 PM</option>
-                                <option value="03:00 PM">03:00 PM</option>
-                                <option value="03:30 PM">03:30 PM</option>
-                                <option value="04:00 PM">04:00 PM</option>
-                                <option value="04:30 PM">04:30 PM</option>
-                                <option value="05:00 PM">05:00 PM</option>
-                                <option value="05:30 PM">05:30 PM</option>
-                                <option value="06:00 PM">06:00 PM</option>
-                              </select>
-                            </div>
                           </div>
                           <div>
-                            <label className="form-label">Main Concern / Medical History</label>
-                            <textarea name="medical_history" defaultValue={currentAppointment?.medical_history || ''} className="form-textarea" rows={3} placeholder="Type symptoms or initial diagnosis remarks..." />
+                            <label className="form-label">Concern / Enquiry Summary</label>
+                            <textarea name="medical_history" defaultValue={currentAppointment?.medical_history || ''} className="form-textarea" rows={2} placeholder="What the patient asked on WhatsApp, call, or form..." />
                           </div>
                           <div>
-                            <label className="form-label">Internal Follow-up Notes</label>
-                            <textarea name="notes" defaultValue={currentAppointment?.notes || ''} className="form-textarea" rows={2} placeholder="Add follow-up notes or internal clinical comments..." />
+                            <label className="form-label">Call Remarks / Follow-up Notes</label>
+                            <textarea name="notes" defaultValue={currentAppointment?.notes || ''} className="form-textarea" rows={3} placeholder="Call remarks, callback requested, slot offered, etc..." />
                           </div>
-                          <div>
-                            <label className="form-label">Workflow Status</label>
-                            <select name="status" defaultValue={currentAppointment?.status || 'Pending'} className="form-select">
-                              <option value="Pending">Pending Review</option>
-                              <option value="Contacted">Contacted / Scheduled</option>
-                              <option value="Confirmed">Confirmed (Time Slot Booked)</option>
-                              <option value="Closed">Closed / Completed</option>
-                            </select>
-                          </div>
-                          <button type="submit" className="btn btn-accent" style={{ width: '100%', marginTop: '10px' }}>
-                            Save Appointment Details
+                          <button type="submit" className="btn btn-accent" style={{ width: '100%', marginTop: '6px' }}>
+                            Save Lead to CRM
                           </button>
                         </form>
                       </div>
                     ) : (
                       // Leads CRM List View
                       <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
                           <div>
                             <h3 style={{ fontFamily: 'var(--font-serif)', color: 'var(--plum-900)', fontSize: '1.8rem' }}>Scoped Lead CRM</h3>
                             <p style={{ fontSize: '0.85rem', color: 'var(--muted-charcoal)', margin: 0 }}>
-                              Filtered inquiries submitted for <strong style={{ color: 'var(--plum-800)' }}>{formatBranchName(user.branch)}</strong>
+                              Website, WhatsApp, Phone Call &amp; Walk-in leads for <strong style={{ color: 'var(--plum-800)' }}>{formatBranchName(user.branch)}</strong>
                             </p>
                           </div>
-                          <div style={{ display: 'flex', gap: '10px' }}>
-                            <button 
-                              onClick={() => { resetAllForms(); setShowAppointmentModal(true); }} 
-                              className="btn btn-primary" 
-                              style={{ padding: '8px 14px', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '6px' }}
-                            >
-                              <PlusCircle size={14} /> Add Appointment
-                            </button>
+                          <button 
+                            onClick={() => { resetAllForms(); setCurrentAppointment(null); setShowAppointmentModal(true); }} 
+                            className="btn btn-primary" 
+                            style={{ padding: '10px 16px', fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: '6px' }}
+                          >
+                            <PlusCircle size={15} /> Add Lead (WhatsApp / Call)
+                          </button>
+                        </div>
+
+                        {/* CRM Summary KPI Row */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '10px', marginBottom: '16px' }}>
+                          <div style={{ padding: '10px 12px', borderRadius: '8px', background: 'var(--silk-50)', border: '1px solid var(--silk-200)' }}>
+                            <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', fontWeight: 'bold', color: 'var(--muted-charcoal)' }}>Total</div>
+                            <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: 'var(--plum-900)' }}>{crmSummary.total}</div>
+                          </div>
+                          <div onClick={() => setCrmTempFilter(crmTempFilter === 'Hot' ? 'All' : 'Hot')} style={{ padding: '10px 12px', borderRadius: '8px', background: '#fef2f2', border: '1px solid #fecaca', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', fontWeight: 'bold', color: '#b91c1c' }}>Hot</div>
+                            <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#dc2626' }}>{crmSummary.hot}</div>
+                          </div>
+                          <div onClick={() => setCrmTempFilter(crmTempFilter === 'Warm' ? 'All' : 'Warm')} style={{ padding: '10px 12px', borderRadius: '8px', background: '#fffbeb', border: '1px solid #fde68a', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', fontWeight: 'bold', color: '#b45309' }}>Warm</div>
+                            <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#d97706' }}>{crmSummary.warm}</div>
+                          </div>
+                          <div onClick={() => setCrmTempFilter(crmTempFilter === 'Cold' ? 'All' : 'Cold')} style={{ padding: '10px 12px', borderRadius: '8px', background: '#eff6ff', border: '1px solid #bfdbfe', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', fontWeight: 'bold', color: '#1d4ed8' }}>Cold</div>
+                            <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#2563eb' }}>{crmSummary.cold}</div>
+                          </div>
+                          <div onClick={() => setCrmStatusFilter(crmStatusFilter === 'Appointment Given' ? 'All' : 'Appointment Given')} style={{ padding: '10px 12px', borderRadius: '8px', background: '#f0fdf4', border: '1px solid #bbf7d0', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', fontWeight: 'bold', color: '#15803d' }}>Appt Given</div>
+                            <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#16a34a' }}>{crmSummary.appointmentGiven}</div>
+                          </div>
+                          <div style={{ padding: '10px 12px', borderRadius: '8px', background: '#f5f3ff', border: '1px solid #ddd6fe' }}>
+                            <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', fontWeight: 'bold', color: '#6d28d9' }}>Follow-up Due</div>
+                            <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#7c3aed' }}>{crmSummary.followUpDue}</div>
                           </div>
                         </div>
 
-                        <div style={{ display: 'flex', gap: '10px', borderBottom: '1px solid var(--silk-200)', paddingBottom: '14px', marginBottom: '20px' }}>
+                        {/* Sub-tabs */}
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', borderBottom: '1px solid var(--silk-200)', paddingBottom: '12px', marginBottom: '14px' }}>
                           {[
-                            { id: 'appointments', label: 'Appointments' },
-                            { id: 'screenings', label: 'Online Consultations' },
-                            { id: 'contacts', label: 'General Enquiries' },
-                            { id: 'careers', label: 'Careers (Job Applications)' }
+                            { id: 'all', label: 'All Leads', count: leads.length },
+                            { id: 'whatsapp', label: 'WhatsApp', count: leads.filter(l => l.source === 'WhatsApp' || l.type === 'WhatsApp Enquiry').length },
+                            { id: 'calls', label: 'Phone Calls', count: leads.filter(l => l.source === 'Phone Call' || l.type === 'Phone Call').length },
+                            { id: 'appointments', label: 'Appointments', count: leads.filter(l => l.type === 'Appointment').length },
+                            { id: 'screenings', label: 'Online Consults', count: leads.filter(l => l.type === 'Online Consultation').length },
+                            { id: 'contacts', label: 'General', count: leads.filter(l => l.type === 'Contact' && l.concern_type !== 'Careers / Job Application').length },
+                            { id: 'careers', label: 'Careers', count: leads.filter(l => l.type === 'Contact' && l.concern_type === 'Careers / Job Application').length }
                           ].map((subTab) => (
                             <button
                               key={subTab.id}
                               onClick={() => { setSubCrmTab(subTab.id as any); setSelectedLead(null); }}
                               style={{
-                                padding: '8px 16px', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: '500', fontSize: '0.85rem',
+                                padding: '6px 12px', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: '500', fontSize: '0.78rem',
                                 backgroundColor: subCrmTab === subTab.id ? 'var(--plum-800)' : 'var(--silk-200)',
                                 color: subCrmTab === subTab.id ? 'white' : 'var(--muted-charcoal)',
                                 transition: 'var(--transition-fast)'
                               }}
                             >
-                              {subTab.label} ({leads.filter(l => {
-                                if (subTab.id === 'appointments') return l.type === 'Appointment';
-                                if (subTab.id === 'screenings') return l.type === 'Online Consultation';
-                                if (subTab.id === 'contacts') return l.type === 'Contact' && l.concern_type !== 'Careers / Job Application';
-                                if (subTab.id === 'careers') return l.type === 'Contact' && l.concern_type === 'Careers / Job Application';
-                                return false;
-                              }).length})
+                              {subTab.label} ({subTab.count})
                             </button>
                           ))}
                         </div>
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '350px 1fr', gap: '30px', alignItems: 'start' }}>
-                          <div style={{ borderRight: '1px solid var(--silk-200)', paddingRight: '20px', maxHeight: '550px', overflowY: 'auto' }}>
+                        {/* Search + Temperature + Status Filters */}
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
+                          <input
+                            type="text"
+                            value={crmSearch}
+                            onChange={(e) => setCrmSearch(e.target.value)}
+                            placeholder="Search name, phone, remarks..."
+                            className="form-input"
+                            style={{ flex: '1 1 200px', padding: '7px 12px', fontSize: '0.82rem' }}
+                          />
+                          <select value={crmTempFilter} onChange={(e) => setCrmTempFilter(e.target.value as any)} className="form-select" style={{ width: 'auto', padding: '7px 10px', fontSize: '0.82rem' }}>
+                            <option value="All">All Temps</option>
+                            <option value="Hot">Hot</option>
+                            <option value="Warm">Warm</option>
+                            <option value="Cold">Cold</option>
+                          </select>
+                          <select value={crmStatusFilter} onChange={(e) => setCrmStatusFilter(e.target.value)} className="form-select" style={{ width: 'auto', padding: '7px 10px', fontSize: '0.82rem' }}>
+                            <option value="All">All Statuses</option>
+                            {['Pending', 'Contacted', 'Follow-up', 'Appointment Given', 'Confirmed', 'Converted', 'Not Interested', 'Closed'].map((st) => (
+                              <option key={st} value={st}>{st}</option>
+                            ))}
+                          </select>
+                          {(crmTempFilter !== 'All' || crmStatusFilter !== 'All' || crmSearch) && (
+                            <button onClick={() => { setCrmTempFilter('All'); setCrmStatusFilter('All'); setCrmSearch(''); }} className="btn btn-outline" style={{ padding: '6px 10px', fontSize: '0.78rem' }}>Clear</button>
+                          )}
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: '330px 1fr', gap: '24px', alignItems: 'start' }}>
+                          <div style={{ borderRight: '1px solid var(--silk-200)', paddingRight: '16px', maxHeight: '560px', overflowY: 'auto' }}>
                             {filteredLeads.length === 0 ? (
-                              <p style={{ textAlign: 'center', color: 'var(--muted-charcoal)', padding: '40px 0' }}>No records registered under this category.</p>
+                              <p style={{ textAlign: 'center', color: 'var(--muted-charcoal)', padding: '40px 0' }}>No leads match these filters.</p>
                             ) : (
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                 {filteredLeads.map((l) => (
                                   <div 
                                     key={l.id}
-                                    onClick={() => { setSelectedLead(l); setLeadNotes(l.notes || ''); }}
+                                    onClick={() => selectLeadForCrm(l)}
                                     style={{
-                                      padding: '16px', borderRadius: '8px', border: '1px solid var(--silk-200)', cursor: 'pointer',
-                                      backgroundColor: selectedLead?.id === l.id ? 'var(--silk-200)' : 'white',
+                                      padding: '14px', borderRadius: '8px', border: selectedLead?.id === l.id ? '2px solid var(--plum-800)' : '1px solid var(--silk-200)', cursor: 'pointer',
+                                      backgroundColor: selectedLead?.id === l.id ? 'var(--silk-100)' : 'white',
                                       transition: 'var(--transition-fast)'
                                     }}
                                   >
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                      <h6 style={{ margin: 0, fontWeight: 'bold', color: 'var(--plum-900)' }}>{l.patient_name}</h6>
-                                      <span style={{
-                                        fontSize: '0.7rem', padding: '3px 8px', borderRadius: '30px', fontWeight: 'bold',
-                                        backgroundColor: l.status === 'Pending' ? '#fef3c7' : l.status === 'Contacted' ? '#dbeafe' : l.status === 'Confirmed' ? '#dcfce7' : '#f3f4f6',
-                                        color: l.status === 'Pending' ? '#b45309' : l.status === 'Contacted' ? '#1d4ed8' : l.status === 'Confirmed' ? '#15803d' : '#374151',
-                                      }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+                                      <h6 style={{ margin: 0, fontWeight: 'bold', color: 'var(--plum-900)', fontSize: '0.92rem' }}>{l.patient_name}</h6>
+                                      <span style={{ fontSize: '0.65rem', padding: '2px 7px', borderRadius: '30px', fontWeight: 'bold', ...getTempBadgeStyle(l.temperature) }}>
+                                        {l.temperature || 'Warm'}
+                                      </span>
+                                    </div>
+                                    <div style={{ fontSize: '0.78rem', color: 'var(--muted-charcoal)', marginTop: '3px' }}>{l.patient_phone}</div>
+                                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '6px' }}>
+                                      <span style={{ fontSize: '0.65rem', padding: '2px 7px', borderRadius: '30px', fontWeight: '600', backgroundColor: 'var(--silk-200)', color: 'var(--charcoal)' }}>
+                                        {l.source || 'Website'}
+                                      </span>
+                                      <span style={{ fontSize: '0.65rem', padding: '2px 7px', borderRadius: '30px', fontWeight: 'bold', ...getStatusBadgeStyle(l.status) }}>
                                         {l.status}
                                       </span>
                                     </div>
-                                    <p style={{ fontSize: '0.8rem', margin: '6px 0 0', color: 'var(--muted-charcoal)' }}>
-                                      {subCrmTab === 'careers' ? `Experience: ${l.medical_history?.replace('Experience: ', '') || 'N/A'}` : l.service_requested || l.concern_type || 'General enquiry'}
-                                    </p>
-                                    <div style={{ fontSize: '0.7rem', color: 'var(--muted-charcoal)', marginTop: '4px' }}>Branch: {l.branch}</div>
+                                    {(l.service_requested || l.concern_type) && (
+                                      <p style={{ fontSize: '0.75rem', margin: '6px 0 0', color: 'var(--plum-800)' }}>
+                                        {l.service_requested || l.concern_type}
+                                      </p>
+                                    )}
+                                    {l.follow_up_date && (
+                                      <div style={{ fontSize: '0.7rem', color: '#6d28d9', fontWeight: '600', marginTop: '4px' }}>
+                                        Follow-up: {l.follow_up_date}
+                                      </div>
+                                    )}
                                   </div>
                                 ))}
                               </div>
@@ -1535,101 +1660,64 @@ export default function AdminPortal() {
 
                           <div>
                             {selectedLead ? (
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--silk-200)', paddingBottom: '14px' }}>
-                                  <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem', color: 'var(--plum-900)' }}>
-                                    {subCrmTab === 'careers' ? 'Candidate Details' : 'Inquiry Details'}
-                                  </h4>
-                                  <div style={{ display: 'flex', gap: '12px' }}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--silk-200)', paddingBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+                                  <div>
+                                    <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', color: 'var(--plum-900)', margin: 0 }}>
+                                      {selectedLead.patient_name}
+                                    </h4>
+                                    <div style={{ fontSize: '0.75rem', color: 'var(--muted-charcoal)', marginTop: '2px' }}>
+                                      {selectedLead.source || 'Website'} &bull; {selectedLead.type} &bull; {selectedLead.branch}
+                                    </div>
+                                  </div>
+                                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                    <a href={`tel:${selectedLead.patient_phone}`} className="btn btn-outline" style={{ padding: '6px 10px', fontSize: '0.75rem', textDecoration: 'none' }}>Call</a>
+                                    <a href={getWhatsAppHref(selectedLead.patient_phone)} target="_blank" rel="noopener noreferrer" className="btn btn-accent" style={{ padding: '6px 10px', fontSize: '0.75rem', textDecoration: 'none' }}>WhatsApp</a>
                                     <button 
                                       onClick={() => { setCurrentAppointment(selectedLead); setShowAppointmentModal(true); }} 
                                       style={{ background: 'none', border: 'none', color: 'var(--plum-800)', cursor: 'pointer' }}
-                                      title="Edit details"
+                                      title="Edit lead details"
                                     >
-                                      <Edit size={20} />
+                                      <Edit size={18} />
                                     </button>
-                                    <button onClick={() => deleteLead(selectedLead.id)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }} title="Delete record">
-                                      <Trash2 size={20} />
+                                    <button onClick={() => deleteLead(selectedLead.id)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }} title="Delete lead">
+                                      <Trash2 size={18} />
                                     </button>
                                   </div>
                                 </div>
 
-                                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+                                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
                                   <tbody>
                                     <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
-                                      <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--muted-charcoal)', width: '140px' }}>
-                                        {subCrmTab === 'careers' ? 'Candidate Name' : 'Patient Name'}
-                                      </td>
-                                      <td style={{ padding: '8px 0', color: 'var(--charcoal)' }}>{selectedLead.patient_name}</td>
+                                      <td style={{ padding: '6px 0', fontWeight: '600', color: 'var(--muted-charcoal)', width: '140px' }}>Phone / WhatsApp</td>
+                                      <td style={{ padding: '6px 0', color: 'var(--charcoal)' }}><a href={`tel:${selectedLead.patient_phone}`} style={{ textDecoration: 'underline', color: 'var(--plum-800)', fontWeight: '600' }}>{selectedLead.patient_phone}</a></td>
                                     </tr>
                                     <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
-                                      <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Phone Number</td>
-                                      <td style={{ padding: '8px 0', color: 'var(--charcoal)' }}><a href={`tel:${selectedLead.patient_phone}`} style={{ textDecoration: 'underline', color: 'var(--plum-800)' }}>{selectedLead.patient_phone}</a></td>
+                                      <td style={{ padding: '6px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Email</td>
+                                      <td style={{ padding: '6px 0', color: 'var(--charcoal)' }}>{selectedLead.patient_email || 'Not provided'}</td>
                                     </tr>
-                                    <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
-                                      <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Email Address</td>
-                                      <td style={{ padding: '8px 0', color: 'var(--charcoal)' }}>{selectedLead.patient_email || 'Not provided'}</td>
-                                    </tr>
-                                    <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
-                                      <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Preferred Branch</td>
-                                      <td style={{ padding: '8px 0', color: 'var(--charcoal)' }}>{selectedLead.branch}</td>
-                                    </tr>
-                                    {subCrmTab === 'appointments' && (
-                                      <>
-                                        <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
-                                          <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Treatment</td>
-                                          <td style={{ padding: '8px 0', color: 'var(--charcoal)' }}>{selectedLead.service_requested || 'N/A'}</td>
-                                        </tr>
-                                        <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
-                                          <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Doctor</td>
-                                          <td style={{ padding: '8px 0', color: 'var(--charcoal)' }}>{selectedLead.doctor_requested || 'N/A'}</td>
-                                        </tr>
-                                        <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
-                                          <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Booking Slot</td>
-                                          <td style={{ padding: '8px 0', color: 'var(--charcoal)' }}>{selectedLead.preferred_date} at {selectedLead.preferred_time}</td>
-                                        </tr>
-                                      </>
+                                    {(selectedLead.service_requested || selectedLead.concern_type) && (
+                                      <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
+                                        <td style={{ padding: '6px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Interest / Concern</td>
+                                        <td style={{ padding: '6px 0', color: 'var(--charcoal)' }}>{selectedLead.service_requested || selectedLead.concern_type}</td>
+                                      </tr>
                                     )}
-                                    {subCrmTab === 'screenings' && (
-                                      <>
-                                        <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
-                                          <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Concern</td>
-                                          <td style={{ padding: '8px 0', color: 'var(--charcoal)' }}>{selectedLead.concern_type || 'N/A'}</td>
-                                        </tr>
-                                        <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
-                                          <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>History</td>
-                                          <td style={{ padding: '8px 0', color: 'var(--charcoal)', whiteSpace: 'pre-wrap' }}>{selectedLead.medical_history || 'N/A'}</td>
-                                        </tr>
-                                      </>
+                                    {selectedLead.preferred_date && (
+                                      <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
+                                        <td style={{ padding: '6px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Preferred Date</td>
+                                        <td style={{ padding: '6px 0', color: 'var(--charcoal)' }}>{selectedLead.preferred_date}{selectedLead.preferred_time ? ` (${selectedLead.preferred_time})` : ''}</td>
+                                      </tr>
                                     )}
-                                    {subCrmTab === 'contacts' && (
-                                      <>
-                                        <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
-                                          <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Concern</td>
-                                          <td style={{ padding: '8px 0', color: 'var(--charcoal)' }}>{selectedLead.concern_type || 'N/A'}</td>
-                                        </tr>
-                                        <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
-                                          <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Message</td>
-                                          <td style={{ padding: '8px 0', color: 'var(--charcoal)', whiteSpace: 'pre-wrap' }}>{selectedLead.notes || 'N/A'}</td>
-                                        </tr>
-                                      </>
-                                    )}
-                                    {subCrmTab === 'careers' && (
-                                      <>
-                                        <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
-                                          <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Experience</td>
-                                          <td style={{ padding: '8px 0', color: 'var(--charcoal)' }}>{selectedLead.medical_history || 'N/A'}</td>
-                                        </tr>
-                                        <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
-                                          <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Remarks</td>
-                                          <td style={{ padding: '8px 0', color: 'var(--charcoal)' }}>{selectedLead.notes || 'N/A'}</td>
-                                        </tr>
-                                      </>
+                                    {selectedLead.medical_history && (
+                                      <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
+                                        <td style={{ padding: '6px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Patient Notes</td>
+                                        <td style={{ padding: '6px 0', color: 'var(--charcoal)', whiteSpace: 'pre-wrap' }}>{selectedLead.medical_history}</td>
+                                      </tr>
                                     )}
                                     {selectedLead.photo_attached && (
                                       <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
-                                        <td style={{ padding: '8px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Attached File</td>
-                                        <td style={{ padding: '8px 0' }}>
+                                        <td style={{ padding: '6px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Attached File</td>
+                                        <td style={{ padding: '6px 0' }}>
                                           <a href={selectedLead.photo_url || backendAssetUrl(`/uploads/leads/${selectedLead.photo_attached}`)} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--plum-800)', fontWeight: 'bold', textDecoration: 'underline' }}>View File</a>
                                         </td>
                                       </tr>
@@ -1637,17 +1725,43 @@ export default function AdminPortal() {
                                   </tbody>
                                 </table>
 
+                                {/* Temperature quick-toggle */}
                                 <div>
-                                  <label style={{ fontSize: '0.8rem', fontWeight: 'bold', color: 'var(--plum-900)', display: 'block', marginBottom: '8px' }}>CRM Follow-up Status</label>
-                                  <div style={{ display: 'flex', gap: '10px' }}>
-                                    {['Pending', 'Contacted', 'Confirmed', 'Closed'].map((s) => (
+                                  <label style={{ fontSize: '0.78rem', fontWeight: 'bold', color: 'var(--plum-900)', display: 'block', marginBottom: '6px' }}>Lead Temperature</label>
+                                  <div style={{ display: 'flex', gap: '8px' }}>
+                                    {['Hot', 'Warm', 'Cold'].map((temp) => {
+                                      const active = (selectedLead.temperature || 'Warm') === temp;
+                                      return (
+                                        <button
+                                          key={temp}
+                                          onClick={() => updateLeadCrmField(selectedLead.id, { temperature: temp }, `Marked as ${temp}`)}
+                                          style={{
+                                            padding: '6px 14px', fontSize: '0.78rem', fontWeight: 'bold', borderRadius: '9999px', cursor: 'pointer',
+                                            border: active ? '2px solid var(--plum-900)' : '1px solid var(--silk-200)',
+                                            ...getTempBadgeStyle(temp),
+                                            opacity: active ? 1 : 0.65
+                                          }}
+                                        >
+                                          {temp}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+
+                                {/* Pipeline Status quick-buttons */}
+                                <div>
+                                  <label style={{ fontSize: '0.78rem', fontWeight: 'bold', color: 'var(--plum-900)', display: 'block', marginBottom: '6px' }}>CRM Status</label>
+                                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                                    {['Pending', 'Contacted', 'Follow-up', 'Appointment Given', 'Confirmed', 'Converted', 'Not Interested', 'Closed'].map((s) => (
                                       <button
                                         key={s}
                                         onClick={() => updateLeadStatus(selectedLead.id, s)}
                                         style={{
-                                          padding: '8px 12px', fontSize: '0.75rem', borderRadius: '4px', cursor: 'pointer', border: '1px solid var(--silk-200)',
+                                          padding: '6px 10px', fontSize: '0.74rem', borderRadius: '4px', cursor: 'pointer', border: '1px solid var(--silk-200)',
                                           backgroundColor: selectedLead.status === s ? 'var(--plum-800)' : 'white',
-                                          color: selectedLead.status === s ? 'white' : 'var(--muted-charcoal)'
+                                          color: selectedLead.status === s ? 'white' : 'var(--muted-charcoal)',
+                                          fontWeight: selectedLead.status === s ? 'bold' : 'normal'
                                         }}
                                       >
                                         {s}
@@ -1656,24 +1770,53 @@ export default function AdminPortal() {
                                   </div>
                                 </div>
 
-                                {subCrmTab !== 'contacts' && subCrmTab !== 'careers' && (
+                                {/* Source, Follow-up Date & Assigned To */}
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
                                   <div>
-                                    <label style={{ fontSize: '0.8rem', fontWeight: 'bold', color: 'var(--plum-900)', display: 'block', marginBottom: '8px' }}>Internal Admin Notes</label>
-                                    <textarea
-                                      value={leadNotes}
-                                      onChange={(e) => setLeadNotes(e.target.value)}
-                                      placeholder="Add follow-up notes or internal comments..."
-                                      style={{ width: '100%', height: '80px', padding: '10px', borderRadius: '4px', border: '1px solid var(--silk-200)', fontSize: '0.9rem', outline: 'none', resize: 'vertical' }}
-                                    />
-                                    <button onClick={() => saveLeadNotes(selectedLead.id)} className="btn btn-primary" style={{ padding: '8px 16px', fontSize: '0.8rem', marginTop: '8px' }}>
-                                      Save Notes
-                                    </button>
+                                    <label style={{ fontSize: '0.74rem', fontWeight: 'bold', color: 'var(--plum-900)', display: 'block', marginBottom: '4px' }}>Source</label>
+                                    <select value={leadSource} onChange={(e) => setLeadSource(e.target.value)} className="form-select" style={{ padding: '7px 8px', fontSize: '0.82rem' }}>
+                                      {['Website', 'WhatsApp', 'Phone Call', 'Walk-in', 'Instagram', 'Referral', 'Other'].map((src) => (
+                                        <option key={src} value={src}>{src}</option>
+                                      ))}
+                                    </select>
                                   </div>
-                                )}
+                                  <div>
+                                    <label style={{ fontSize: '0.74rem', fontWeight: 'bold', color: 'var(--plum-900)', display: 'block', marginBottom: '4px' }}>Follow-up Date</label>
+                                    <input type="date" value={leadFollowUpDate} onChange={(e) => setLeadFollowUpDate(e.target.value)} className="form-input" style={{ padding: '7px 8px', fontSize: '0.82rem' }} />
+                                  </div>
+                                  <div>
+                                    <label style={{ fontSize: '0.74rem', fontWeight: 'bold', color: 'var(--plum-900)', display: 'block', marginBottom: '4px' }}>Assigned To</label>
+                                    <input type="text" value={leadAssignedTo} onChange={(e) => setLeadAssignedTo(e.target.value)} placeholder="Staff name" className="form-input" style={{ padding: '7px 8px', fontSize: '0.82rem' }} />
+                                  </div>
+                                </div>
+
+                                {/* Call Remarks / Follow-up Notes */}
+                                <div>
+                                  <label style={{ fontSize: '0.78rem', fontWeight: 'bold', color: 'var(--plum-900)', display: 'block', marginBottom: '6px' }}>Call Remarks / Follow-up Notes</label>
+                                  <textarea
+                                    value={leadNotes}
+                                    onChange={(e) => setLeadNotes(e.target.value)}
+                                    placeholder="Log call remarks, WhatsApp chat summary, appointment slot offered, follow-up plan..."
+                                    style={{ width: '100%', height: '86px', padding: '10px', borderRadius: '4px', border: '1px solid var(--silk-200)', fontSize: '0.88rem', outline: 'none', resize: 'vertical' }}
+                                  />
+                                  <button
+                                    onClick={() => updateLeadCrmField(selectedLead.id, {
+                                      source: leadSource,
+                                      temperature: leadTemperature,
+                                      follow_up_date: leadFollowUpDate || null,
+                                      assigned_to: leadAssignedTo || null,
+                                      notes: leadNotes
+                                    }, 'Call remarks & CRM details saved')}
+                                    className="btn btn-primary"
+                                    style={{ padding: '8px 16px', fontSize: '0.8rem', marginTop: '8px' }}
+                                  >
+                                    Save Call Remarks &amp; Follow-up
+                                  </button>
+                                </div>
                               </div>
                             ) : (
                               <div style={{ height: '300px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--muted-charcoal)' }}>
-                                <p>Select an enquiry item from the column on the left to inspect.</p>
+                                <p>Select a lead from the left to manage temperature, status, follow-up date, and call remarks.</p>
                               </div>
                             )}
                           </div>

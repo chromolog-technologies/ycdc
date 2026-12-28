@@ -68,9 +68,12 @@ Route::middleware(['admin.auth'])->prefix('admin')->group(function () {
 
     // Lead Management
     Route::get('/leads', [AdminController::class, 'leads'])->name('admin.leads');
+    Route::get('/leads/create', [AdminController::class, 'createLead'])->name('admin.leads.create');
+    Route::post('/leads/create', [AdminController::class, 'storeLead'])->name('admin.leads.store');
     Route::get('/leads/{id}', [AdminController::class, 'viewLead'])->name('admin.leads.view');
     Route::post('/leads/{id}/status', [AdminController::class, 'updateLeadStatus'])->name('admin.leads.status');
     Route::post('/leads/{id}/notes', [AdminController::class, 'updateLeadNotes'])->name('admin.leads.notes');
+    Route::post('/leads/{id}/crm', [AdminController::class, 'updateLeadCrm'])->name('admin.leads.crm');
     Route::delete('/leads/{id}', [AdminController::class, 'deleteLead'])->name('admin.leads.delete');
 
     // SEO Management

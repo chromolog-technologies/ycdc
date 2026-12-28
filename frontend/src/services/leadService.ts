@@ -21,5 +21,10 @@ export const leadService = {
   updateLeadNotesAdmin: async (id: string | number, notes: string) => {
     const res = await api.put(`/admin/leads/${id}/notes`, { notes });
     return res.data;
+  },
+
+  updateLeadCrmAdmin: async (id: string | number, payload: Record<string, unknown>) => {
+    const res = await api.put(`/admin/leads/${id}/crm`, payload);
+    return res.data;
   }
 };

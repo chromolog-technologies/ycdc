@@ -11,7 +11,43 @@ class Lead extends Model
     // Folder on the private "local" disk (storage/app/private) holding lead attachments
     public const PHOTO_DIR = 'leads';
 
+    public const SOURCES = [
+        'Website',
+        'WhatsApp',
+        'Phone Call',
+        'Walk-in',
+        'Instagram',
+        'Referral',
+        'Other',
+    ];
+
+    public const TEMPERATURES = ['Hot', 'Warm', 'Cold'];
+
+    public const STATUSES = [
+        'Pending',
+        'Contacted',
+        'Follow-up',
+        'Appointment Given',
+        'Confirmed',
+        'Converted',
+        'Not Interested',
+        'Closed',
+    ];
+
+    public const TYPES = [
+        'Appointment',
+        'Online Consultation',
+        'Contact',
+        'WhatsApp Enquiry',
+        'Phone Call',
+    ];
+
     protected $guarded = [];
+
+    protected $casts = [
+        'follow_up_date' => 'date:Y-m-d',
+        'last_contacted_at' => 'datetime',
+    ];
 
     protected static function booted(): void
     {
