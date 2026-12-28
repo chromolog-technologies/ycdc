@@ -43,7 +43,7 @@
             width: 260px;
             background: linear-gradient(135deg, var(--plum-900) 0%, var(--plum-800) 100%);
             color: white;
-            padding: 30px 0;
+            padding: 20px 0;
             position: fixed;
             top: 0;
             bottom: 0;
@@ -52,12 +52,14 @@
             flex-direction: column;
             z-index: 100;
             box-shadow: 4px 0 15px rgba(0,0,0,0.15);
+            overflow: hidden;
         }
 
         .sidebar-brand {
-            padding: 0 24px 30px;
+            padding: 0 24px 18px;
             border-bottom: 1px solid rgba(255,255,255,0.08);
-            margin-bottom: 20px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
         }
 
         .sidebar-brand h2 {
@@ -78,21 +80,38 @@
         .sidebar-menu {
             list-style: none;
             flex: 1;
-            padding: 0 12px;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 0 12px 12px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.22) transparent;
+        }
+
+        .sidebar-menu::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar-menu::-webkit-scrollbar-thumb {
+            background-color: rgba(255,255,255,0.22);
+            border-radius: 9999px;
+        }
+
+        .sidebar-menu::-webkit-scrollbar-track {
+            background: transparent;
         }
 
         .sidebar-menu li {
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .sidebar-menu a {
             display: flex;
             align-items: center;
-            padding: 12px 16px;
+            padding: 9px 14px;
             color: rgba(255,255,255,0.75);
             text-decoration: none;
             border-radius: 8px;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             font-weight: 500;
             transition: var(--transition-smooth);
         }
@@ -110,27 +129,31 @@
 
         .sidebar-menu i {
             margin-right: 12px;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             width: 20px;
             text-align: center;
         }
 
         .sidebar-footer {
-            padding: 20px 24px 0;
+            padding: 14px 24px 0;
             border-top: 1px solid rgba(255,255,255,0.08);
+            flex-shrink: 0;
         }
 
         .sidebar-footer a,
         .sidebar-footer button {
-            color: rgba(255,255,255,0.6);
-            font-size: 0.85rem;
+            color: rgba(255,255,255,0.75);
+            font-size: 0.9rem;
+            font-weight: 500;
             text-decoration: none;
             display: flex;
             align-items: center;
+            gap: 8px;
+            width: 100%;
             transition: var(--transition-smooth);
             background: none;
             border: none;
-            padding: 0;
+            padding: 6px 0;
             font-family: inherit;
             cursor: pointer;
         }
