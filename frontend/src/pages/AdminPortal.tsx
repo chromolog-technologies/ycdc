@@ -886,67 +886,206 @@ export default function AdminPortal() {
   // --- RENDER LOGIN FORM ---
   if (!token || !user) {
     return (
-      <div className="plum-gradient" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 24px' }}>
-        <div className="glass" style={{ width: '100%', maxWidth: '440px', padding: '40px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.12)', boxShadow: '0 20px 40px rgba(0,0,0,0.3)', color: 'white' }}>
-          <div style={{ textAlign: 'center', marginBottom: '30px' }}>
-            <span className="badge badge-premium" style={{ backgroundColor: 'var(--gold-600)', color: 'white', borderColor: 'var(--gold-400)' }}>
-              YCDC Admin Portal
-            </span>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.2rem', color: 'white', marginTop: '12px' }}>
-              Management Login
-            </h2>
-            <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.6)', marginTop: '6px' }}>
-              Access CRM enquiries & clinical resource dashboards
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '32px 20px',
+          background: 'linear-gradient(135deg, #3A4C35 0%, #536B4C 55%, #465B40 100%)',
+          position: 'relative',
+          overflow: 'hidden'
+        }}
+      >
+        <div
+          style={{
+            width: '100%',
+            maxWidth: '440px',
+            backgroundColor: '#FFFFFF',
+            padding: 'clamp(28px, 5vw, 44px)',
+            borderRadius: '20px',
+            border: '1px solid #E6DFD3',
+            boxShadow: '0 24px 60px rgba(15, 25, 14, 0.32)',
+            position: 'relative',
+            zIndex: 1
+          }}
+        >
+          <div style={{ textAlign: 'center', marginBottom: '26px' }}>
+            <a href="/" aria-label="YCDC Home" style={{ display: 'inline-block', marginBottom: '12px' }}>
+              <img
+                src="/ycdc-logo.png"
+                alt="YCDC — Yogiraj Centre for Dermatology & Cosmetology"
+                style={{ height: '62px', width: 'auto', objectFit: 'contain', display: 'block', margin: '0 auto' }}
+              />
+            </a>
+            <p style={{ fontSize: '0.86rem', color: '#5E6E60', margin: 0, lineHeight: 1.5 }}>
+              Sign in to access CRM leads &amp; clinical dashboards
             </p>
           </div>
 
-          <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <div style={{ position: 'relative' }}>
-              <label style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--gold-300)', display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Email Address</label>
-              <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(255,255,255,0.06)', borderRadius: '4px', border: '1px solid rgba(255,255,255,0.1)' }}>
-                <Mail size={16} style={{ color: 'rgba(255,255,255,0.4)', marginLeft: '14px' }} />
-                <input 
-                  type="email" 
+          <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <div>
+              <label
+                htmlFor="admin-login-email"
+                style={{
+                  fontSize: '0.74rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                  color: '#43583E',
+                  display: 'block',
+                  marginBottom: '6px',
+                  fontWeight: 700
+                }}
+              >
+                Email Address
+              </label>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  backgroundColor: '#FAF7F2',
+                  borderRadius: '10px',
+                  border: '1px solid #DCD5C9',
+                  overflow: 'hidden'
+                }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', padding: '0 10px 0 14px', color: '#536B4C', flexShrink: 0 }}>
+                  <Mail size={16} />
+                </span>
+                <input
+                  id="admin-login-email"
+                  type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@ycdc.com"
                   required
-                  style={{ width: '100%', padding: '12px 14px', background: 'none', border: 'none', color: 'white', outline: 'none', fontSize: '0.95rem' }}
+                  style={{
+                    width: '100%',
+                    padding: '12px 14px 12px 4px',
+                    backgroundColor: 'transparent',
+                    border: 'none',
+                    color: '#1F2720',
+                    outline: 'none',
+                    fontSize: '0.95rem',
+                    boxSizing: 'border-box'
+                  }}
                 />
               </div>
             </div>
 
-            <div style={{ position: 'relative' }}>
-              <label style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--gold-300)', display: 'block', marginBottom: '6px', fontWeight: 'bold' }}>Password</label>
-              <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(255,255,255,0.06)', borderRadius: '4px', border: '1px solid rgba(255,255,255,0.1)' }}>
-                <Lock size={16} style={{ color: 'rgba(255,255,255,0.4)', marginLeft: '14px' }} />
-                <input 
-                  type="password" 
+            <div>
+              <label
+                htmlFor="admin-login-password"
+                style={{
+                  fontSize: '0.74rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                  color: '#43583E',
+                  display: 'block',
+                  marginBottom: '6px',
+                  fontWeight: 700
+                }}
+              >
+                Password
+              </label>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  backgroundColor: '#FAF7F2',
+                  borderRadius: '10px',
+                  border: '1px solid #DCD5C9',
+                  overflow: 'hidden'
+                }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', padding: '0 10px 0 14px', color: '#536B4C', flexShrink: 0 }}>
+                  <Lock size={16} />
+                </span>
+                <input
+                  id="admin-login-password"
+                  type="password"
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
+                  placeholder="Enter your password"
                   required
-                  style={{ width: '100%', padding: '12px 14px', background: 'none', border: 'none', color: 'white', outline: 'none', fontSize: '0.95rem' }}
+                  style={{
+                    width: '100%',
+                    padding: '12px 14px 12px 4px',
+                    backgroundColor: 'transparent',
+                    border: 'none',
+                    color: '#1F2720',
+                    outline: 'none',
+                    fontSize: '0.95rem',
+                    boxSizing: 'border-box'
+                  }}
                 />
               </div>
             </div>
 
             {loginError && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', borderRadius: '4px', color: '#f87171', fontSize: '0.85rem' }}>
-                <AlertTriangle size={16} />
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '10px 14px',
+                  backgroundColor: '#FEF2F2',
+                  border: '1px solid #FECACA',
+                  borderRadius: '10px',
+                  color: '#B91C1C',
+                  fontSize: '0.85rem',
+                  fontWeight: 500
+                }}
+              >
+                <AlertTriangle size={16} style={{ flexShrink: 0 }} />
                 <span>{loginError}</span>
               </div>
             )}
 
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={loginLoading}
-              className="btn btn-primary" 
-              style={{ width: '100%', padding: '14px', borderRadius: '4px', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em', cursor: 'pointer', marginTop: '10px' }}
+              style={{
+                width: '100%',
+                padding: '13px 18px',
+                borderRadius: '9999px',
+                border: 'none',
+                backgroundColor: loginLoading ? '#6F8469' : '#536B4C',
+                color: '#FFFFFF',
+                fontWeight: 700,
+                fontSize: '0.9rem',
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+                cursor: loginLoading ? 'wait' : 'pointer',
+                marginTop: '6px',
+                boxShadow: '0 8px 20px rgba(83, 107, 76, 0.28)',
+                transition: 'background-color 0.2s ease'
+              }}
             >
-              {loginLoading ? 'Signing In...' : 'Verify & Log In'}
+              {loginLoading ? 'Signing In...' : 'Sign In to Dashboard'}
             </button>
           </form>
+
+          <div style={{ textAlign: 'center', marginTop: '22px', paddingTop: '16px', borderTop: '1px solid #EFEAE2' }}>
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/');
+              }}
+              style={{
+                fontSize: '0.82rem',
+                color: '#5E6E60',
+                textDecoration: 'none',
+                fontWeight: 600
+              }}
+            >
+              &larr; Back to YCDC Website
+            </a>
+          </div>
         </div>
       </div>
     );
