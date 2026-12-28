@@ -21,11 +21,14 @@ import {
   Layers,
   Compass,
   LayoutDashboard,
+  RefreshCw,
+  ShieldCheck,
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
 import { adminService } from '../services/adminService';
 import { leadService } from '../services/leadService';
+import StaffAccounts from '../components/StaffAccounts';
 import api from '../lib/api';
 import { backendAssetUrl } from '../config';
 
@@ -41,7 +44,7 @@ export default function AdminPortal() {
   const [loginLoading, setLoginLoading] = useState(false);
 
   // Active section tab
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'crm' | 'doctors' | 'testimonials' | 'treatments' | 'carecategories' | 'gallery' | 'journey' | 'blogs' | 'casestudies' | 'resultarchives' | 'seo'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'crm' | 'doctors' | 'testimonials' | 'treatments' | 'carecategories' | 'gallery' | 'journey' | 'blogs' | 'casestudies' | 'resultarchives' | 'seo' | 'staff'>('dashboard');
   
   // CRM sub-tabs & filters
   const [subCrmTab, setSubCrmTab] = useState<'all' | 'whatsapp' | 'calls' | 'appointments' | 'screenings' | 'contacts' | 'careers'>('all');
@@ -68,6 +71,7 @@ export default function AdminPortal() {
 
   // Selection & Modal states
   const [loading, setLoading] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
   const [leadNotes, setLeadNotes] = useState('');
@@ -127,6 +131,28 @@ export default function AdminPortal() {
     }
   }, [token, activeTab]);
 
+  // Pick up changes made elsewhere (Laravel panel, other staff) when the user comes back to this page.
+  // The reload is silent so an open form is not unmounted and does not lose what was typed.
+  const silentReload = useRef<() => Promise<void>>(async () => {});
+  useEffect(() => {
+    silentReload.current = async () => {
+      if (!token) return;
+      setRefreshKey((k) => k + 1);
+      await loadAllData(true);
+    };
+  });
+  useEffect(() => {
+    const onReturn = () => {
+      if (document.visibilityState === 'visible') void silentReload.current();
+    };
+    window.addEventListener('focus', onReturn);
+    document.addEventListener('visibilitychange', onReturn);
+    return () => {
+      window.removeEventListener('focus', onReturn);
+      document.removeEventListener('visibilitychange', onReturn);
+    };
+  }, []);
+
   const showToastMessage = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 3000);
@@ -167,8 +193,8 @@ export default function AdminPortal() {
     }
   };
 
-  const loadAllData = async () => {
-    setLoading(true);
+  const loadAllData = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       if (activeTab === 'crm' || activeTab === 'dashboard') {
         setLeads(await adminService.getLeads());
@@ -967,6 +993,13 @@ export default function AdminPortal() {
             </p>
           </div>
           <div style={{ display: 'flex', gap: '12px' }}>
+            <button
+              onClick={() => { void silentReload.current().then(() => showToastMessage('Data refreshed')); }}
+              className="btn btn-outline-white"
+              style={{ padding: '8px 16px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '8px' }}
+            >
+              Refresh <RefreshCw size={14} />
+            </button>
             <button 
               onClick={handleLogout}
               className="btn btn-outline-white" 
@@ -1131,6 +1164,20 @@ export default function AdminPortal() {
             >
               <Compass size={18} /> SEO Configs
             </button>
+
+            {user.roles.includes('super-admin') && (
+              <button
+                onClick={() => { resetAllForms(); setActiveTab('staff'); }}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+                  textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
+                  backgroundColor: activeTab === 'staff' ? 'var(--plum-100)' : 'transparent',
+                  color: activeTab === 'staff' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
+                }}
+              >
+                <ShieldCheck size={18} /> Staff Accounts
+              </button>
+            )}
           </div>
 
           {/* Main Content Workspace Panel (Scrollable Right) */}
@@ -3077,6 +3124,10 @@ export default function AdminPortal() {
                 )}
 
                 {/* --- 8. SEO CONFIGURATIONS --- */}
+                {activeTab === 'staff' && user.roles.includes('super-admin') && (
+                  <StaffAccounts currentUserId={user.id} refreshKey={refreshKey} onToast={showToastMessage} />
+                )}
+
                 {activeTab === 'seo' && (
                   <div>
                     {showSeoModal ? (
