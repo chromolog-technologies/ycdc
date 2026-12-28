@@ -99,6 +99,7 @@
                 <a href="{{ route('admin.care_categories') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Care Categories</a>
                 <a href="{{ route('admin.case_studies.create') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Add Case Study</a>
                 <a href="{{ route('admin.result_archives') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Result Archives</a>
+                <a href="{{ route('admin.journey_posts') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Follow Our Journey</a>
                 <a href="{{ route('admin.testimonials.create') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Add Testimonial</a>
                 <a href="{{ route('admin.blog.create') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Write Blog Post</a>
             </div>

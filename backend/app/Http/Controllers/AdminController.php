@@ -13,6 +13,7 @@ use App\Models\SeoConfig;
 use App\Models\CaseStudy;
 use App\Models\CareCategory;
 use App\Models\ResultArchive;
+use App\Models\JourneyPost;
 use App\Models\Testimonial;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Hash;
@@ -71,6 +72,7 @@ class AdminController extends Controller
             'services' => Service::count(),
             'care_categories' => CareCategory::count(),
             'result_archives' => ResultArchive::count(),
+            'journey_posts' => JourneyPost::count(),
             'blogs' => BlogPost::count(),
             'casestudies' => CaseStudy::count(),
             'testimonials' => Testimonial::count(),
@@ -1100,5 +1102,100 @@ class AdminController extends Controller
         }
 
         return $saved;
+    }
+
+    // ==========================================
+    // Home Page Follow Our Journey (Instagram)
+    // ==========================================
+    public function journeyPosts()
+    {
+        $posts = JourneyPost::orderBy('sort_order')->orderBy('id')->get();
+        return view('admin.journey_posts', compact('posts'));
+    }
+
+    public function createJourneyPost()
+    {
+        return view('admin.journey_post_form', ['post' => null]);
+    }
+
+    public function storeJourneyPost(Request $request)
+    {
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'alt' => 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'image_path' => 'nullable|string|max:500',
+            'link_url' => 'nullable|url|max:500',
+            'sort_order' => 'nullable|integer',
+        ]);
+
+        $imagePath = $request->input('image_path') ?: null;
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $fileName = time() . '_' . Str::slug($request->title) . '.' . $file->guessExtension();
+            $file->move(public_path('uploads/journey'), $fileName);
+            $imagePath = '/uploads/journey/' . $fileName;
+        }
+
+        if (!$imagePath) {
+            return back()->withErrors(['image' => 'Please upload an image or enter an image path.'])->withInput();
+        }
+
+        JourneyPost::create([
+            'title' => $request->title,
+            'alt' => $request->alt ?: $request->title,
+            'image_path' => $imagePath,
+            'link_url' => $request->link_url ?: 'https://www.instagram.com/ycdc_in/',
+            'sort_order' => (int) $request->input('sort_order', 0),
+            'active' => $request->has('active'),
+        ]);
+
+        return redirect()->route('admin.journey_posts')->with('success', 'Instagram journey post added!');
+    }
+
+    public function editJourneyPost($id)
+    {
+        $post = JourneyPost::findOrFail($id);
+        return view('admin.journey_post_form', compact('post'));
+    }
+
+    public function updateJourneyPost(Request $request, $id)
+    {
+        $post = JourneyPost::findOrFail($id);
+
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'alt' => 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'image_path' => 'nullable|string|max:500',
+            'link_url' => 'nullable|url|max:500',
+            'sort_order' => 'nullable|integer',
+        ]);
+
+        $imagePath = $request->filled('image_path') ? $request->input('image_path') : $post->image_path;
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $fileName = time() . '_' . Str::slug($request->title) . '.' . $file->guessExtension();
+            $file->move(public_path('uploads/journey'), $fileName);
+            $imagePath = '/uploads/journey/' . $fileName;
+        }
+
+        $post->update([
+            'title' => $request->title,
+            'alt' => $request->alt ?: $request->title,
+            'image_path' => $imagePath,
+            'link_url' => $request->link_url ?: $post->link_url,
+            'sort_order' => (int) $request->input('sort_order', 0),
+            'active' => $request->has('active'),
+        ]);
+
+        return redirect()->route('admin.journey_posts')->with('success', 'Instagram journey post updated!');
+    }
+
+    public function deleteJourneyPost($id)
+    {
+        $post = JourneyPost::findOrFail($id);
+        $post->delete();
+        return redirect()->route('admin.journey_posts')->with('success', 'Instagram journey post deleted.');
     }
 }

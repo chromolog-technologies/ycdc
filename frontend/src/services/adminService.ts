@@ -33,6 +33,10 @@ export const adminService = {
     const res = await api.get('/admin/gallery');
     return res.data;
   },
+  getJourneyPosts: async () => {
+    const res = await api.get('/admin/journey-posts');
+    return res.data;
+  },
   getBlogs: async () => {
     const res = await api.get('/admin/blogs');
     return res.data;
@@ -118,6 +122,20 @@ export const adminService = {
   },
   deleteGalleryItem: async (id: string | number) => {
     const res = await api.delete(`/admin/gallery/${id}`);
+    return res.data;
+  },
+
+  submitJourneyPost: async (id: string | null, data: any) => {
+    if (id) {
+      if (data instanceof FormData) {
+        return (await api.post(`/admin/journey-posts/${id}`, data)).data;
+      }
+      return (await api.put(`/admin/journey-posts/${id}`, data)).data;
+    }
+    return (await api.post('/admin/journey-posts', data)).data;
+  },
+  deleteJourneyPost: async (id: string | number) => {
+    const res = await api.delete(`/admin/journey-posts/${id}`);
     return res.data;
   },
 

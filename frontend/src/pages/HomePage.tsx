@@ -313,12 +313,66 @@ const PATIENT_CARE_STANDARDS_DATA: PatientCareStandard[] = [
   }
 ];
 
+interface JourneyPostItem {
+  id: number | string;
+  title: string;
+  alt: string;
+  image: string;
+  linkUrl: string;
+}
+
+const DEFAULT_JOURNEY_POSTS: JourneyPostItem[] = [
+  {
+    id: 1,
+    title: 'Expert Clinical Consultation & Diagnosis',
+    alt: 'YCDC Dermatologist in Consultation',
+    image: '/journey_doc_office.jpg',
+    linkUrl: 'https://www.instagram.com/ycdc_in/'
+  },
+  {
+    id: 2,
+    title: 'YCDC Luxury Clinic Lounge',
+    alt: 'YCDC Clinic Reception Lounge',
+    image: '/ycdc_3d_render_main_reception.jpg',
+    linkUrl: 'https://www.instagram.com/ycdc_in/'
+  },
+  {
+    id: 3,
+    title: 'Advanced Rejuvenation Treatments',
+    alt: 'Cosmetic Skin Treatment',
+    image: '/facial_aesthetic_treatment.jpg',
+    linkUrl: 'https://www.instagram.com/ycdc_in/'
+  },
+  {
+    id: 4,
+    title: 'Medical Leadership & Clinical Team',
+    alt: 'Dr. Maya at YCDC',
+    image: '/doctor_maya.png',
+    linkUrl: 'https://www.instagram.com/ycdc_in/'
+  },
+  {
+    id: 5,
+    title: 'State-of-the-Art Treatment Suites',
+    alt: 'YCDC Treatment Suite',
+    image: '/luxury_treatment_suite.jpg',
+    linkUrl: 'https://www.instagram.com/ycdc_in/'
+  },
+  {
+    id: 6,
+    title: 'Healthy Skin, Happier You',
+    alt: 'Radiant Skin Patient Care',
+    image: '/banner_radiant_skin.jpg',
+    linkUrl: 'https://www.instagram.com/ycdc_in/'
+  }
+];
+
 export const HomePage: React.FC<HomePageProps> = ({
   onNavigateToPage,
   onOpenBookingModal
 }) => {
   const [careCategories, setCareCategories] = useState<CareCategoryItem[]>(DEFAULT_CARE_CATEGORIES);
   const [activeCareCategory, setActiveCareCategory] = useState<string>('skin');
+  const [journeyPosts, setJourneyPosts] = useState<JourneyPostItem[]>(DEFAULT_JOURNEY_POSTS);
   const [activeStage, setActiveStage] = useState<number>(1);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
   const storiesScrollRef = useRef<HTMLDivElement>(null);
@@ -362,6 +416,24 @@ export const HomePage: React.FC<HomePageProps> = ({
       })
       .catch((err) => {
         console.warn('Error loading care categories from backend API, using local fallbacks:', err);
+      });
+
+    fetch(`${API_BASE_URL}/journey-posts`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          const mapped: JourneyPostItem[] = data.map((p: any) => ({
+            id: p.id,
+            title: p.title,
+            alt: p.alt || p.title,
+            image: backendAssetUrl(p.image_url || p.image_path) || '/journey_doc_office.jpg',
+            linkUrl: p.link_url || 'https://www.instagram.com/ycdc_in/'
+          }));
+          setJourneyPosts(mapped);
+        }
+      })
+      .catch((err) => {
+        console.warn('Error loading journey posts from backend API, using local fallbacks:', err);
       });
   }, []);
 
@@ -1531,127 +1603,28 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           <div className="journey-cards-grid reveal reveal-up">
-            {/* Card 1: Doctor Consultation Office */}
-            <a
-              href="https://www.instagram.com/ycdc_in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="journey-card-item"
-              title="Expert Clinical Consultation & Diagnosis"
-            >
-              <img
-                src="/journey_doc_office.jpg"
-                alt="YCDC Dermatologist in Consultation"
-                className="journey-card-img"
-              />
-              <div className="journey-card-overlay">
-                <div className="journey-card-insta-badge">
-                  <Instagram size={17} />
+            {journeyPosts.map((post) => (
+              <a
+                key={post.id}
+                href={post.linkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="journey-card-item"
+                title={post.title}
+              >
+                <img
+                  src={post.image}
+                  alt={post.alt}
+                  className="journey-card-img"
+                  style={post.image.includes('doctor_') ? { objectPosition: 'top center', backgroundColor: '#F8FAF7' } : undefined}
+                />
+                <div className="journey-card-overlay">
+                  <div className="journey-card-insta-badge">
+                    <Instagram size={17} />
+                  </div>
                 </div>
-              </div>
-            </a>
-
-            {/* Card 2: Luxury Reception Lounge */}
-            <a
-              href="https://www.instagram.com/ycdc_in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="journey-card-item"
-              title="YCDC Luxury Clinic Lounge"
-            >
-              <img
-                src="/ycdc_3d_render_main_reception.jpg"
-                onError={(e) => { e.currentTarget.src = '/ycdc_reception_lobby.jpg'; }}
-                alt="YCDC Clinic Reception Lounge"
-                className="journey-card-img"
-              />
-              <div className="journey-card-overlay">
-                <div className="journey-card-insta-badge">
-                  <Instagram size={17} />
-                </div>
-              </div>
-            </a>
-
-            {/* Card 3: Advanced Facial Cosmetic Therapy */}
-            <a
-              href="https://www.instagram.com/ycdc_in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="journey-card-item"
-              title="Advanced Rejuvenation Treatments"
-            >
-              <img
-                src="/facial_aesthetic_treatment.jpg"
-                alt="Cosmetic Skin Treatment"
-                className="journey-card-img"
-              />
-              <div className="journey-card-overlay">
-                <div className="journey-card-insta-badge">
-                  <Instagram size={17} />
-                </div>
-              </div>
-            </a>
-
-            {/* Card 4: Dr. Maya Senior Specialist */}
-            <a
-              href="https://www.instagram.com/ycdc_in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="journey-card-item"
-              title="Medical Leadership & Clinical Team"
-            >
-              <img
-                src="/doctor_maya.png"
-                alt="Dr. Maya at YCDC"
-                className="journey-card-img"
-                style={{ objectPosition: 'top center', backgroundColor: '#F8FAF7' }}
-              />
-              <div className="journey-card-overlay">
-                <div className="journey-card-insta-badge">
-                  <Instagram size={17} />
-                </div>
-              </div>
-            </a>
-
-            {/* Card 5: Aesthetic Treatment Suite */}
-            <a
-              href="https://www.instagram.com/ycdc_in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="journey-card-item"
-              title="State-of-the-Art Treatment Suites"
-            >
-              <img
-                src="/luxury_treatment_suite.jpg"
-                alt="YCDC Treatment Suite"
-                className="journey-card-img"
-              />
-              <div className="journey-card-overlay">
-                <div className="journey-card-insta-badge">
-                  <Instagram size={17} />
-                </div>
-              </div>
-            </a>
-
-            {/* Card 6: Radiant Skin Petals */}
-            <a
-              href="https://www.instagram.com/ycdc_in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="journey-card-item"
-              title="Healthy Skin, Happier You"
-            >
-              <img
-                src="/banner_radiant_skin.jpg"
-                alt="Radiant Skin Patient Care"
-                className="journey-card-img"
-              />
-              <div className="journey-card-overlay">
-                <div className="journey-card-insta-badge">
-                  <Instagram size={17} />
-                </div>
-              </div>
-            </a>
+              </a>
+            ))}
           </div>
 
           {/* Action Buttons */}

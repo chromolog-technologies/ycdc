@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             BeforeAfterSeeder::class,
             CareCategorySeeder::class,
             ResultArchiveSeeder::class,
+            JourneyPostSeeder::class,
         ]);
     }
 }

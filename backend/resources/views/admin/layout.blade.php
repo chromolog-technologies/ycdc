@@ -503,6 +503,9 @@
             <li class="{{ Route::is('admin.gallery*') ? 'active' : '' }}">
                 <a href="{{ route('admin.gallery') }}"><i>🖼️</i> Gallery</a>
             </li>
+            <li class="{{ Route::is('admin.journey_posts*') ? 'active' : '' }}">
+                <a href="{{ route('admin.journey_posts') }}"><i>📷</i> Follow Our Journey</a>
+            </li>
             <li class="{{ Route::is('admin.blog*') ? 'active' : '' }}">
                 <a href="{{ route('admin.blog') }}"><i>📝</i> Blog Content</a>
             </li>

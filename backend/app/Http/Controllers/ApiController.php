@@ -12,6 +12,7 @@ use App\Models\SeoConfig;
 use App\Models\CaseStudy;
 use App\Models\CareCategory;
 use App\Models\ResultArchive;
+use App\Models\JourneyPost;
 use App\Notifications\NewLeadReceived;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
@@ -54,6 +55,13 @@ class ApiController extends Controller
     {
         return response()->json(
             ResultArchive::where('active', true)->orderBy('sort_order')->orderBy('id')->get()
+        );
+    }
+
+    public function getJourneyPosts()
+    {
+        return response()->json(
+            JourneyPost::where('active', true)->orderBy('sort_order')->orderBy('id')->get()
         );
     }
 

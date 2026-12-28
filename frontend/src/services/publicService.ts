@@ -32,5 +32,9 @@ export const publicService = {
   getResultArchives: async () => {
     const res = await api.get('/result-archives');
     return res.data;
+  },
+  getJourneyPosts: async () => {
+    const res = await api.get('/journey-posts');
+    return res.data;
   }
 };

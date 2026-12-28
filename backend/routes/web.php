@@ -101,6 +101,14 @@ Route::middleware(['admin.auth'])->prefix('admin')->group(function () {
     Route::post('/result-archives/{id}/edit', [AdminController::class, 'updateResultArchive'])->name('admin.result_archives.update');
     Route::delete('/result-archives/{id}', [AdminController::class, 'deleteResultArchive'])->name('admin.result_archives.delete');
 
+    // Home Page Follow Our Journey (Instagram Cards)
+    Route::get('/journey-posts', [AdminController::class, 'journeyPosts'])->name('admin.journey_posts');
+    Route::get('/journey-posts/create', [AdminController::class, 'createJourneyPost'])->name('admin.journey_posts.create');
+    Route::post('/journey-posts/create', [AdminController::class, 'storeJourneyPost'])->name('admin.journey_posts.store');
+    Route::get('/journey-posts/{id}/edit', [AdminController::class, 'editJourneyPost'])->name('admin.journey_posts.edit');
+    Route::post('/journey-posts/{id}/edit', [AdminController::class, 'updateJourneyPost'])->name('admin.journey_posts.update');
+    Route::delete('/journey-posts/{id}', [AdminController::class, 'deleteJourneyPost'])->name('admin.journey_posts.delete');
+
     // Testimonials Management
     Route::get('/testimonials', [AdminController::class, 'testimonials'])->name('admin.testimonials');
     Route::get('/testimonials/create', [AdminController::class, 'createTestimonial'])->name('admin.testimonials.create');

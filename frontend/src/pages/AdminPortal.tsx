@@ -41,7 +41,7 @@ export default function AdminPortal() {
   const [loginLoading, setLoginLoading] = useState(false);
 
   // Active section tab
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'crm' | 'doctors' | 'testimonials' | 'treatments' | 'carecategories' | 'gallery' | 'blogs' | 'casestudies' | 'resultarchives' | 'seo'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'crm' | 'doctors' | 'testimonials' | 'treatments' | 'carecategories' | 'gallery' | 'journey' | 'blogs' | 'casestudies' | 'resultarchives' | 'seo'>('dashboard');
   
   // CRM sub-tabs
   const [subCrmTab, setSubCrmTab] = useState<'appointments' | 'screenings' | 'contacts' | 'careers'>('appointments');
@@ -53,6 +53,7 @@ export default function AdminPortal() {
   const [treatments, setTreatments] = useState<any[]>([]);
   const [careCategories, setCareCategories] = useState<any[]>([]);
   const [gallery, setGallery] = useState<any[]>([]);
+  const [journeyPosts, setJourneyPosts] = useState<any[]>([]);
   const [blogs, setBlogs] = useState<any[]>([]);
   const [caseStudies, setCaseStudies] = useState<any[]>([]);
   const [resultArchives, setResultArchives] = useState<any[]>([]);
@@ -85,6 +86,9 @@ export default function AdminPortal() {
 
   const [showGalleryModal, setShowGalleryModal] = useState(false);
   const [currentGallery, setCurrentGallery] = useState<any | null>(null);
+
+  const [showJourneyModal, setShowJourneyModal] = useState(false);
+  const [currentJourneyPost, setCurrentJourneyPost] = useState<any | null>(null);
 
   const [showBlogModal, setShowBlogModal] = useState(false);
   const [currentBlog, setCurrentBlog] = useState<any | null>(null);
@@ -181,6 +185,10 @@ export default function AdminPortal() {
       
       if (activeTab === 'gallery' || activeTab === 'dashboard') {
         setGallery(await adminService.getGallery());
+      }
+
+      if (activeTab === 'journey' || activeTab === 'dashboard') {
+        setJourneyPosts(await adminService.getJourneyPosts());
       } 
       
       if (activeTab === 'blogs' || activeTab === 'dashboard') {
@@ -404,6 +412,36 @@ export default function AdminPortal() {
     try {
       await adminService.deleteGalleryItem(id);
       showToastMessage('Gallery item deleted');
+      loadAllData();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // Follow Our Journey (Home Page Instagram Cards) CRUD
+  const saveJourneyPost = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    formData.set('active', formData.get('active') ? '1' : '0');
+    if (currentJourneyPost) {
+      formData.append('_method', 'PUT');
+    }
+    try {
+      await adminService.submitJourneyPost(currentJourneyPost ? String(currentJourneyPost.id) : null, formData);
+      showToastMessage(currentJourneyPost ? 'Instagram card updated!' : 'Instagram card added!');
+      setShowJourneyModal(false);
+      loadAllData();
+    } catch (err: any) {
+      console.error(err);
+      alert(JSON.stringify(err.response?.data?.errors || err.response?.data?.message || err.message));
+    }
+  };
+
+  const deleteJourneyPost = async (id: number) => {
+    if (!confirm('Are you sure you want to delete this Instagram card?')) return;
+    try {
+      await adminService.deleteJourneyPost(id);
+      showToastMessage('Instagram card deleted');
       loadAllData();
     } catch (err) {
       console.error(err);
@@ -741,6 +779,7 @@ export default function AdminPortal() {
     setShowTreatmentModal(false);
     setShowCareCategoryModal(false);
     setShowGalleryModal(false);
+    setShowJourneyModal(false);
     setShowBlogModal(false);
     setShowCaseStudyModal(false);
     setShowResultArchiveModal(false);
@@ -960,6 +999,18 @@ export default function AdminPortal() {
               }}
             >
               <Image size={18} /> Media Gallery
+            </button>
+
+            <button 
+              onClick={() => { resetAllForms(); setActiveTab('journey'); }}
+              style={{
+                display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+                textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
+                backgroundColor: activeTab === 'journey' ? 'var(--plum-100)' : 'transparent',
+                color: activeTab === 'journey' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
+              }}
+            >
+              <Image size={18} /> Follow Our Journey
             </button>
 
             <span style={{ fontSize: '0.7rem', color: 'var(--muted-charcoal)', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em', padding: '16px 12px 4px' }}>Editorial & Growth</span>
@@ -2268,6 +2319,102 @@ export default function AdminPortal() {
                             ))}
                           </tbody>
                         </table>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* --- 5B. FOLLOW OUR JOURNEY (INSTAGRAM CARDS) CRUD --- */}
+                {activeTab === 'journey' && (
+                  <div>
+                    {showJourneyModal ? (
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--silk-200)', paddingBottom: '14px', marginBottom: '20px' }}>
+                          <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', color: 'var(--plum-900)' }}>
+                            {currentJourneyPost ? 'Edit Instagram Card' : 'Add Instagram Card'}
+                          </h4>
+                          <button onClick={() => setShowJourneyModal(false)} className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>Cancel</button>
+                        </div>
+                        <form onSubmit={saveJourneyPost} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px' }}>
+                            <div>
+                              <label className="form-label">Card Title / Tooltip</label>
+                              <input type="text" name="title" defaultValue={currentJourneyPost?.title || ''} required className="form-input" placeholder="e.g. Expert Clinical Consultation" />
+                            </div>
+                            <div>
+                              <label className="form-label">Sort Order</label>
+                              <input type="number" name="sort_order" defaultValue={currentJourneyPost?.sort_order ?? 0} className="form-input" />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="form-label">Alt Text (Optional)</label>
+                            <input type="text" name="alt" defaultValue={currentJourneyPost?.alt || ''} className="form-input" placeholder="e.g. YCDC Dermatologist in Consultation" />
+                          </div>
+                          <div>
+                            <label className="form-label">Instagram Post / Profile URL</label>
+                            <input type="url" name="link_url" defaultValue={currentJourneyPost?.link_url || 'https://www.instagram.com/ycdc_in/'} className="form-input" placeholder="https://www.instagram.com/ycdc_in/" />
+                          </div>
+                          <div>
+                            <label className="form-label">Image (Upload or Path)</label>
+                            {currentJourneyPost?.image_path && (
+                              <div style={{ marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                <img src={backendAssetUrl(currentJourneyPost.image_url || currentJourneyPost.image_path)} alt="" style={{ width: '72px', height: '72px', objectFit: 'cover', borderRadius: '6px', border: '1px solid var(--silk-200)' }} />
+                                <span style={{ fontSize: '0.78rem', color: 'var(--muted-charcoal)' }}>{currentJourneyPost.image_path}</span>
+                              </div>
+                            )}
+                            <input type="file" name="image" className="form-input" accept="image/*" />
+                            <input type="text" name="image_path" defaultValue={currentJourneyPost?.image_path || ''} className="form-input" style={{ marginTop: '8px' }} placeholder="/journey_doc_office.jpg" />
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <input type="checkbox" name="active" defaultChecked={currentJourneyPost ? currentJourneyPost.active : true} id="jp-active" />
+                            <label htmlFor="jp-active" style={{ fontSize: '0.85rem', color: 'var(--charcoal)', cursor: 'pointer' }}>Active on home page</label>
+                          </div>
+                          <button type="submit" className="btn btn-accent" style={{ width: '100%', marginTop: '10px' }}>
+                            Save Instagram Card
+                          </button>
+                        </form>
+                      </div>
+                    ) : (
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                          <div>
+                            <h3 style={{ fontFamily: 'var(--font-serif)', color: 'var(--plum-900)', fontSize: '1.8rem' }}>Follow Our Journey</h3>
+                            <p style={{ fontSize: '0.85rem', color: 'var(--muted-charcoal)', margin: 0 }}>Manage the Instagram image cards on the home page</p>
+                          </div>
+                          {hasPermission('manage-gallery') && (
+                            <button onClick={() => { resetAllForms(); setCurrentJourneyPost(null); setShowJourneyModal(true); }} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <PlusCircle size={16} /> Add Card
+                            </button>
+                          )}
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '18px' }}>
+                          {journeyPosts.map((post) => (
+                            <div key={post.id} style={{ border: '1px solid var(--silk-200)', borderRadius: '10px', overflow: 'hidden', background: 'white', display: 'flex', flexDirection: 'column' }}>
+                              <div style={{ position: 'relative', height: '160px', background: 'var(--silk-100)' }}>
+                                <img src={backendAssetUrl(post.image_url || post.image_path)} alt={post.alt || post.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                <span style={{ position: 'absolute', top: '8px', left: '8px', fontSize: '0.7rem', padding: '2px 8px', borderRadius: '9999px', background: 'rgba(0,0,0,0.68)', color: 'white', fontWeight: 'bold' }}>
+                                  #{post.sort_order}
+                                </span>
+                                <span style={{ position: 'absolute', top: '8px', right: '8px', fontSize: '0.7rem', padding: '2px 8px', borderRadius: '9999px', backgroundColor: post.active ? '#dcfce7' : '#fee2e2', color: post.active ? '#15803d' : '#b91c1c', fontWeight: 'bold' }}>
+                                  {post.active ? 'Active' : 'Hidden'}
+                                </span>
+                              </div>
+                              <div style={{ padding: '12px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '10px' }}>
+                                <div>
+                                  <div style={{ fontWeight: 'bold', color: 'var(--plum-900)', fontSize: '0.9rem' }}>{post.title}</div>
+                                  <a href={post.link_url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.75rem', color: 'var(--gold-600)', wordBreak: 'break-all' }}>{post.link_url}</a>
+                                </div>
+                                {hasPermission('manage-gallery') && (
+                                  <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', borderTop: '1px solid var(--silk-200)', paddingTop: '8px' }}>
+                                    <button onClick={() => { resetAllForms(); setCurrentJourneyPost(post); setShowJourneyModal(true); }} style={{ background: 'none', border: 'none', color: 'var(--plum-800)', cursor: 'pointer' }}><Edit size={16} /></button>
+                                    <button onClick={() => deleteJourneyPost(post.id)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}><Trash2 size={16} /></button>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
