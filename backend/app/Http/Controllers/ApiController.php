@@ -11,6 +11,7 @@ use App\Models\Lead;
 use App\Models\SeoConfig;
 use App\Models\CaseStudy;
 use App\Models\CareCategory;
+use App\Models\ResultArchive;
 use App\Notifications\NewLeadReceived;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
@@ -46,6 +47,13 @@ class ApiController extends Controller
     {
         return response()->json(
             CareCategory::where('active', true)->orderBy('sort_order')->orderBy('id')->get()
+        );
+    }
+
+    public function getResultArchives()
+    {
+        return response()->json(
+            ResultArchive::where('active', true)->orderBy('sort_order')->orderBy('id')->get()
         );
     }
 

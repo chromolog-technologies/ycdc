@@ -41,7 +41,7 @@ export default function AdminPortal() {
   const [loginLoading, setLoginLoading] = useState(false);
 
   // Active section tab
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'crm' | 'doctors' | 'testimonials' | 'treatments' | 'carecategories' | 'gallery' | 'blogs' | 'casestudies' | 'seo'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'crm' | 'doctors' | 'testimonials' | 'treatments' | 'carecategories' | 'gallery' | 'blogs' | 'casestudies' | 'resultarchives' | 'seo'>('dashboard');
   
   // CRM sub-tabs
   const [subCrmTab, setSubCrmTab] = useState<'appointments' | 'screenings' | 'contacts' | 'careers'>('appointments');
@@ -55,6 +55,7 @@ export default function AdminPortal() {
   const [gallery, setGallery] = useState<any[]>([]);
   const [blogs, setBlogs] = useState<any[]>([]);
   const [caseStudies, setCaseStudies] = useState<any[]>([]);
+  const [resultArchives, setResultArchives] = useState<any[]>([]);
   const [seoConfigs, setSeoConfigs] = useState<any[]>([]);
 
   // Selection & Modal states
@@ -90,6 +91,10 @@ export default function AdminPortal() {
 
   const [showCaseStudyModal, setShowCaseStudyModal] = useState(false);
   const [currentCaseStudy, setCurrentCaseStudy] = useState<any | null>(null);
+
+  const [showResultArchiveModal, setShowResultArchiveModal] = useState(false);
+  const [currentResultArchive, setCurrentResultArchive] = useState<any | null>(null);
+  const [archiveImagesDraft, setArchiveImagesDraft] = useState<Array<{ path: string; url?: string; alt: string; caption: string }>>([]);
 
   const [showSeoModal, setShowSeoModal] = useState(false);
   const [currentSeo, setCurrentSeo] = useState<any | null>(null);
@@ -184,6 +189,10 @@ export default function AdminPortal() {
       
       if (activeTab === 'casestudies' || activeTab === 'dashboard') {
         setCaseStudies(await adminService.getCaseStudies());
+      }
+
+      if (activeTab === 'resultarchives' || activeTab === 'dashboard') {
+        setResultArchives(await adminService.getResultArchives());
       } 
       
       if (activeTab === 'seo' || activeTab === 'dashboard') {
@@ -459,6 +468,53 @@ export default function AdminPortal() {
     }
   };
 
+  // Result Archives CRUD (Before & After Galleries)
+  const openResultArchiveForm = (archive: any | null) => {
+    resetAllForms();
+    setCurrentResultArchive(archive);
+    const items = Array.isArray(archive?.images)
+      ? archive.images.map((img: any) => ({
+          path: typeof img === 'string' ? img : (img.path || img.url || ''),
+          url: typeof img === 'string' ? img : (img.url || img.path || ''),
+          alt: typeof img === 'string' ? '' : (img.alt || ''),
+          caption: typeof img === 'string' ? '' : (img.caption || '')
+        }))
+      : [];
+    setArchiveImagesDraft(items);
+    setShowResultArchiveModal(true);
+  };
+
+  const saveResultArchive = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    formData.set('active', formData.get('active') ? '1' : '0');
+    formData.set('images', JSON.stringify(archiveImagesDraft.map(({ path, alt, caption }) => ({ path, alt, caption }))));
+    if (currentResultArchive) {
+      formData.append('_method', 'PUT');
+    }
+
+    try {
+      await adminService.submitResultArchive(currentResultArchive ? String(currentResultArchive.id) : null, formData);
+      showToastMessage(currentResultArchive ? 'Result archive updated!' : 'Result archive created!');
+      setShowResultArchiveModal(false);
+      loadAllData();
+    } catch (err: any) {
+      console.error(err);
+      alert(JSON.stringify(err.response?.data?.errors || err.response?.data?.message || err.message));
+    }
+  };
+
+  const deleteResultArchive = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this result archive gallery?')) return;
+    try {
+      await adminService.deleteResultArchive(id);
+      showToastMessage('Result archive deleted');
+      loadAllData();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   // SEO CRUD
   const saveSeo = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -687,6 +743,7 @@ export default function AdminPortal() {
     setShowGalleryModal(false);
     setShowBlogModal(false);
     setShowCaseStudyModal(false);
+    setShowResultArchiveModal(false);
     setShowSeoModal(false);
     setShowAppointmentModal(false);
     setSelectedLead(null);
@@ -929,6 +986,18 @@ export default function AdminPortal() {
               }}
             >
               <Layers size={18} /> Before & After
+            </button>
+
+            <button 
+              onClick={() => { resetAllForms(); setActiveTab('resultarchives'); }}
+              style={{
+                display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+                textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
+                backgroundColor: activeTab === 'resultarchives' ? 'var(--plum-100)' : 'transparent',
+                color: activeTab === 'resultarchives' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
+              }}
+            >
+              <Image size={18} /> Result Archives
             </button>
 
             <button 
@@ -2438,6 +2507,185 @@ export default function AdminPortal() {
                                     <button onClick={() => { resetAllForms(); setCurrentCaseStudy(cs); setShowCaseStudyModal(true); }} style={{ background: 'none', border: 'none', color: 'var(--plum-800)', cursor: 'pointer' }}><Edit size={16} /></button>
                                     <button onClick={() => deleteCaseStudy(cs.id)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}><Trash2 size={16} /></button>
                                   </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* --- 7B. RESULT ARCHIVES (BEFORE & AFTER GALLERIES) CRUD --- */}
+                {activeTab === 'resultarchives' && (
+                  <div>
+                    {showResultArchiveModal ? (
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--silk-200)', paddingBottom: '14px', marginBottom: '20px' }}>
+                          <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', color: 'var(--plum-900)' }}>
+                            {currentResultArchive ? `Edit Archive: ${currentResultArchive.badge}` : 'Add Result Archive Gallery'}
+                          </h4>
+                          <button onClick={() => setShowResultArchiveModal(false)} className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>Cancel</button>
+                        </div>
+                        <form onSubmit={saveResultArchive} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                          {!currentResultArchive && (
+                            <div>
+                              <label className="form-label">Archive Slug ID (lowercase, hyphenated)</label>
+                              <input type="text" name="id" required className="form-input" placeholder="e.g. hair-restoration-archive" />
+                            </div>
+                          )}
+                          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px' }}>
+                            <div>
+                              <label className="form-label">Section Badge</label>
+                              <input type="text" name="badge" defaultValue={currentResultArchive?.badge || ''} required className="form-input" placeholder="e.g. Hair Restoration Archive" />
+                            </div>
+                            <div>
+                              <label className="form-label">Sort Order</label>
+                              <input type="number" name="sort_order" defaultValue={currentResultArchive?.sort_order ?? 0} className="form-input" />
+                            </div>
+                          </div>
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                            <div>
+                              <label className="form-label">Heading (First Part)</label>
+                              <input type="text" name="title" defaultValue={currentResultArchive?.title || ''} required className="form-input" placeholder="e.g. Hairline & Follicular" />
+                            </div>
+                            <div>
+                              <label className="form-label">Heading Highlight (Optional)</label>
+                              <input type="text" name="title_highlight" defaultValue={currentResultArchive?.title_highlight || ''} className="form-input" placeholder="e.g. Outcomes" />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="form-label">Description / Analysis Summary</label>
+                            <textarea name="description" defaultValue={currentResultArchive?.description || ''} className="form-textarea" rows={3} placeholder="Summary or clinical analysis for this gallery..." />
+                          </div>
+
+                          <div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                              <label className="form-label" style={{ margin: 0 }}>Existing Photos &amp; Analysis Captions</label>
+                              <button
+                                type="button"
+                                className="btn btn-outline"
+                                style={{ padding: '6px 12px', fontSize: '0.78rem' }}
+                                onClick={() => setArchiveImagesDraft((prev) => [...prev, { path: '', alt: '', caption: '' }])}
+                              >
+                                + Add Image Path
+                              </button>
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                              {archiveImagesDraft.map((img, idx) => (
+                                <div key={idx} style={{ display: 'grid', gridTemplateColumns: '56px 1fr 1fr auto', gap: '10px', alignItems: 'center', border: '1px solid var(--silk-200)', borderRadius: '8px', padding: '10px', background: 'var(--silk-50)' }}>
+                                  {img.path ? (
+                                    <img src={backendAssetUrl(img.url || img.path)} alt="" style={{ width: '56px', height: '56px', objectFit: 'cover', borderRadius: '6px', border: '1px solid var(--silk-200)' }} />
+                                  ) : (
+                                    <div style={{ width: '56px', height: '56px', borderRadius: '6px', border: '1px solid var(--silk-200)', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.65rem', color: 'var(--muted-charcoal)' }}>IMG</div>
+                                  )}
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                    <input
+                                      type="text"
+                                      className="form-input"
+                                      placeholder="/hair_before.png"
+                                      value={img.path}
+                                      onChange={(e) => setArchiveImagesDraft((prev) => prev.map((row, i) => i === idx ? { ...row, path: e.target.value, url: e.target.value } : row))}
+                                    />
+                                    <input
+                                      type="text"
+                                      className="form-input"
+                                      placeholder="Alt text (optional)"
+                                      value={img.alt}
+                                      onChange={(e) => setArchiveImagesDraft((prev) => prev.map((row, i) => i === idx ? { ...row, alt: e.target.value } : row))}
+                                    />
+                                  </div>
+                                  <textarea
+                                    className="form-textarea"
+                                    rows={2}
+                                    placeholder="Optional analysis / caption shown in lightbox"
+                                    value={img.caption}
+                                    onChange={(e) => setArchiveImagesDraft((prev) => prev.map((row, i) => i === idx ? { ...row, caption: e.target.value } : row))}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => setArchiveImagesDraft((prev) => prev.filter((_, i) => i !== idx))}
+                                    style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '4px' }}
+                                    title="Remove image"
+                                  >
+                                    <Trash2 size={16} />
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="form-label">Upload New Photos (Multiple allowed, JPEG/PNG/WEBP)</label>
+                            <input type="file" name="new_images[]" multiple className="form-input" accept="image/*" />
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <input type="checkbox" name="active" defaultChecked={currentResultArchive ? currentResultArchive.active : true} id="ra-active" />
+                            <label htmlFor="ra-active" style={{ fontSize: '0.85rem', color: 'var(--charcoal)', cursor: 'pointer' }}>Active on Before &amp; After page</label>
+                          </div>
+                          <button type="submit" className="btn btn-accent" style={{ width: '100%', marginTop: '10px' }}>
+                            Save Result Archive
+                          </button>
+                        </form>
+                      </div>
+                    ) : (
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                          <div>
+                            <h3 style={{ fontFamily: 'var(--font-serif)', color: 'var(--plum-900)', fontSize: '1.8rem' }}>Result Archives</h3>
+                            <p style={{ fontSize: '0.85rem', color: 'var(--muted-charcoal)', margin: 0 }}>Manage Hair Restoration Archive, Skin &amp; Trichology Evidence, and future outcome galleries</p>
+                          </div>
+                          {hasPermission('manage-case-studies') && (
+                            <button onClick={() => openResultArchiveForm(null)} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <PlusCircle size={16} /> Add Archive
+                            </button>
+                          )}
+                        </div>
+
+                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                          <thead>
+                            <tr style={{ borderBottom: '2px solid var(--silk-200)', color: 'var(--plum-900)', fontWeight: 'bold' }}>
+                              <th style={{ padding: '12px' }}>Order</th>
+                              <th style={{ padding: '12px' }}>Badge</th>
+                              <th style={{ padding: '12px' }}>Heading</th>
+                              <th style={{ padding: '12px' }}>Photos</th>
+                              <th style={{ padding: '12px' }}>Status</th>
+                              <th style={{ padding: '12px', textAlign: 'right' }}>Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {resultArchives.map((archive) => (
+                              <tr key={archive.id} style={{ borderBottom: '1px solid var(--silk-200)' }}>
+                                <td style={{ padding: '12px', fontWeight: 'bold' }}>{archive.sort_order}</td>
+                                <td style={{ padding: '12px', fontWeight: 'bold', color: 'var(--plum-900)' }}>
+                                  {archive.badge}
+                                  <div style={{ fontSize: '0.75rem', fontWeight: 'normal', color: 'var(--muted-charcoal)' }}>Key: {archive.id}</div>
+                                </td>
+                                <td style={{ padding: '12px' }}>
+                                  {archive.title} <span style={{ color: 'var(--gold-600)' }}>{archive.title_highlight}</span>
+                                </td>
+                                <td style={{ padding: '12px' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                    {(archive.images || []).slice(0, 3).map((img: any, idx: number) => (
+                                      <img key={idx} src={backendAssetUrl(img.url || img.path)} alt="" style={{ width: '32px', height: '32px', objectFit: 'cover', borderRadius: '4px', border: '1px solid var(--silk-200)' }} />
+                                    ))}
+                                    <span style={{ fontSize: '0.8rem', marginLeft: '4px' }}>{(archive.images || []).length} photos</span>
+                                  </div>
+                                </td>
+                                <td style={{ padding: '12px' }}>
+                                  <span style={{ fontSize: '0.75rem', padding: '3px 8px', borderRadius: '30px', backgroundColor: archive.active ? '#dcfce7' : '#fee2e2', color: archive.active ? '#15803d' : '#b91c1c', fontWeight: 'bold' }}>
+                                    {archive.active ? 'Active' : 'Inactive'}
+                                  </span>
+                                </td>
+                                <td style={{ padding: '12px', textAlign: 'right' }}>
+                                  {hasPermission('manage-case-studies') && (
+                                    <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                                      <button onClick={() => openResultArchiveForm(archive)} style={{ background: 'none', border: 'none', color: 'var(--plum-800)', cursor: 'pointer' }}><Edit size={16} /></button>
+                                      <button onClick={() => deleteResultArchive(archive.id)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}><Trash2 size={16} /></button>
+                                    </div>
+                                  )}
                                 </td>
                               </tr>
                             ))}

@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             BeforeAfterSeeder::class,
             CareCategorySeeder::class,
+            ResultArchiveSeeder::class,
         ]);
     }
 }

@@ -12,6 +12,7 @@ use App\Models\Lead;
 use App\Models\SeoConfig;
 use App\Models\CaseStudy;
 use App\Models\CareCategory;
+use App\Models\ResultArchive;
 use App\Models\Testimonial;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Hash;
@@ -69,6 +70,7 @@ class AdminController extends Controller
             'doctors' => Doctor::count(),
             'services' => Service::count(),
             'care_categories' => CareCategory::count(),
+            'result_archives' => ResultArchive::count(),
             'blogs' => BlogPost::count(),
             'casestudies' => CaseStudy::count(),
             'testimonials' => Testimonial::count(),
@@ -960,5 +962,143 @@ class AdminController extends Controller
         }
 
         return $items;
+    }
+
+    // ==========================================
+    // Before & After Result Archives Management
+    // ==========================================
+    public function resultArchives()
+    {
+        $archives = ResultArchive::orderBy('sort_order')->orderBy('id')->get();
+        return view('admin.result_archives', compact('archives'));
+    }
+
+    public function createResultArchive()
+    {
+        return view('admin.result_archive_form', ['archive' => null]);
+    }
+
+    public function storeResultArchive(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|string|max:100',
+            'badge' => 'required|string|max:255',
+            'title' => 'required|string|max:255',
+            'title_highlight' => 'nullable|string|max:255',
+            'description' => 'nullable|string',
+            'new_images' => 'nullable|array',
+            'new_images.*' => 'image|mimes:jpeg,png,jpg,webp|max:2048',
+            'sort_order' => 'nullable|integer',
+        ]);
+
+        $id = Str::slug($request->id ?: $request->badge);
+        if (!$id || ResultArchive::where('id', $id)->exists()) {
+            return back()->withErrors(['id' => 'Please provide a unique, valid archive slug.'])->withInput();
+        }
+
+        $images = array_merge(
+            $this->extractArchiveImages($request),
+            $this->storeArchiveUploads($request, $id)
+        );
+
+        ResultArchive::create([
+            'id' => $id,
+            'badge' => $request->badge,
+            'title' => $request->title,
+            'title_highlight' => $request->title_highlight,
+            'description' => $request->description,
+            'images' => $images,
+            'sort_order' => (int) $request->input('sort_order', 0),
+            'active' => $request->has('active'),
+        ]);
+
+        return redirect()->route('admin.result_archives')->with('success', 'Result archive created successfully!');
+    }
+
+    public function editResultArchive($id)
+    {
+        $archive = ResultArchive::findOrFail($id);
+        return view('admin.result_archive_form', compact('archive'));
+    }
+
+    public function updateResultArchive(Request $request, $id)
+    {
+        $archive = ResultArchive::findOrFail($id);
+
+        $request->validate([
+            'badge' => 'required|string|max:255',
+            'title' => 'required|string|max:255',
+            'title_highlight' => 'nullable|string|max:255',
+            'description' => 'nullable|string',
+            'new_images' => 'nullable|array',
+            'new_images.*' => 'image|mimes:jpeg,png,jpg,webp|max:2048',
+            'sort_order' => 'nullable|integer',
+        ]);
+
+        $images = array_merge(
+            $this->extractArchiveImages($request),
+            $this->storeArchiveUploads($request, $id)
+        );
+
+        $archive->update([
+            'badge' => $request->badge,
+            'title' => $request->title,
+            'title_highlight' => $request->title_highlight,
+            'description' => $request->description,
+            'images' => $images,
+            'sort_order' => (int) $request->input('sort_order', 0),
+            'active' => $request->has('active'),
+        ]);
+
+        return redirect()->route('admin.result_archives')->with('success', 'Result archive updated!');
+    }
+
+    public function deleteResultArchive($id)
+    {
+        $archive = ResultArchive::findOrFail($id);
+        $archive->delete();
+        return redirect()->route('admin.result_archives')->with('success', 'Result archive deleted.');
+    }
+
+    private function extractArchiveImages(Request $request): array
+    {
+        $paths = $request->input('image_paths', []);
+        $alts = $request->input('image_alts', []);
+        $captions = $request->input('image_captions', []);
+
+        $items = [];
+        foreach ($paths as $idx => $path) {
+            $p = trim((string) $path);
+            if ($p === '') {
+                continue;
+            }
+            $items[] = [
+                'path' => $p,
+                'alt' => trim((string) ($alts[$idx] ?? '')),
+                'caption' => trim((string) ($captions[$idx] ?? '')),
+            ];
+        }
+
+        return $items;
+    }
+
+    private function storeArchiveUploads(Request $request, string $slug): array
+    {
+        if (!$request->hasFile('new_images')) {
+            return [];
+        }
+
+        $saved = [];
+        foreach ($request->file('new_images') as $idx => $file) {
+            $fileName = time() . '_' . $idx . '_' . Str::slug($slug) . '.' . $file->guessExtension();
+            $file->move(public_path('uploads/result-archives'), $fileName);
+            $saved[] = [
+                'path' => '/uploads/result-archives/' . $fileName,
+                'alt' => '',
+                'caption' => '',
+            ];
+        }
+
+        return $saved;
     }
 }

@@ -28,5 +28,9 @@ export const publicService = {
   getCareCategories: async () => {
     const res = await api.get('/care-categories');
     return res.data;
+  },
+  getResultArchives: async () => {
+    const res = await api.get('/result-archives');
+    return res.data;
   }
 };

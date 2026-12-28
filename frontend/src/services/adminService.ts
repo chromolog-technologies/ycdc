@@ -41,6 +41,10 @@ export const adminService = {
     const res = await api.get('/admin/case-studies');
     return res.data;
   },
+  getResultArchives: async () => {
+    const res = await api.get('/admin/result-archives');
+    return res.data;
+  },
   getSeo: async () => {
     const res = await api.get('/admin/seo');
     return res.data;
@@ -142,6 +146,20 @@ export const adminService = {
   },
   deleteCaseStudy: async (id: string | number) => {
     const res = await api.delete(`/admin/case-studies/${id}`);
+    return res.data;
+  },
+
+  submitResultArchive: async (id: string | null, data: any) => {
+    if (id) {
+      if (data instanceof FormData) {
+        return (await api.post(`/admin/result-archives/${id}`, data)).data;
+      }
+      return (await api.put(`/admin/result-archives/${id}`, data)).data;
+    }
+    return (await api.post('/admin/result-archives', data)).data;
+  },
+  deleteResultArchive: async (id: string | number) => {
+    const res = await api.delete(`/admin/result-archives/${id}`);
     return res.data;
   },
 

@@ -471,6 +471,9 @@
             <li class="{{ Route::is('admin.case_studies*') ? 'active' : '' }}">
                 <a href="{{ route('admin.case_studies') }}"><i>✨</i> Before & After</a>
             </li>
+            <li class="{{ Route::is('admin.result_archives*') ? 'active' : '' }}">
+                <a href="{{ route('admin.result_archives') }}"><i>📸</i> Result Archives</a>
+            </li>
             <li class="{{ Route::is('admin.testimonials*') ? 'active' : '' }}">
                 <a href="{{ route('admin.testimonials') }}"><i>💬</i> Testimonials</a>
             </li>

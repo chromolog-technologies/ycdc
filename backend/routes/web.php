@@ -93,6 +93,14 @@ Route::middleware(['admin.auth'])->prefix('admin')->group(function () {
     Route::post('/care-categories/{id}/edit', [AdminController::class, 'updateCareCategory'])->name('admin.care_categories.update');
     Route::delete('/care-categories/{id}', [AdminController::class, 'deleteCareCategory'])->name('admin.care_categories.delete');
 
+    // Before & After Result Archives (Hair Restoration Archive / Skin & Trichology Evidence)
+    Route::get('/result-archives', [AdminController::class, 'resultArchives'])->name('admin.result_archives');
+    Route::get('/result-archives/create', [AdminController::class, 'createResultArchive'])->name('admin.result_archives.create');
+    Route::post('/result-archives/create', [AdminController::class, 'storeResultArchive'])->name('admin.result_archives.store');
+    Route::get('/result-archives/{id}/edit', [AdminController::class, 'editResultArchive'])->name('admin.result_archives.edit');
+    Route::post('/result-archives/{id}/edit', [AdminController::class, 'updateResultArchive'])->name('admin.result_archives.update');
+    Route::delete('/result-archives/{id}', [AdminController::class, 'deleteResultArchive'])->name('admin.result_archives.delete');
+
     // Testimonials Management
     Route::get('/testimonials', [AdminController::class, 'testimonials'])->name('admin.testimonials');
     Route::get('/testimonials/create', [AdminController::class, 'createTestimonial'])->name('admin.testimonials.create');

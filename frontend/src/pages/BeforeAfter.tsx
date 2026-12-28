@@ -51,27 +51,87 @@ const DEFAULT_CASE_STUDIES: CaseStudy[] = [
   }
 ];
 
-const HAIRLINE_GLOWUP_GALLERY = [
-  "/hair_before.png",
-  "/hair_after.png",
-  "/gfc_before.jpg",
-  "/gfc_after.jpg",
-  "/hair_treatment_premium.png",
-  "/clinic_lobby_premium.png"
-];
+interface ArchiveImage {
+  path: string;
+  url: string;
+  alt?: string;
+  caption?: string;
+}
 
-const VERTEX_TRANSPLANT_GALLERY = [
-  "/hair_after.png",
-  "/acne_after.png",
-  "/gfc_after.jpg",
-  "/skin_treatment_premium.png",
-  "/laser_treatment_premium.png"
+interface ResultArchiveItem {
+  id: string;
+  badge: string;
+  title: string;
+  title_highlight?: string;
+  description?: string;
+  images: ArchiveImage[];
+}
+
+const DEFAULT_RESULT_ARCHIVES: ResultArchiveItem[] = [
+  {
+    id: 'hair-restoration-archive',
+    badge: 'Hair Restoration Archive',
+    title: 'Hairline & Follicular',
+    title_highlight: 'Outcomes',
+    description: 'Verified clinical cases exhibiting post-procedure hairline density improvement and natural growth angles.',
+    images: [
+      { path: '/hair_before.png', url: '/hair_before.png', alt: 'Hairline transformation 1' },
+      { path: '/hair_after.png', url: '/hair_after.png', alt: 'Hairline transformation 2' },
+      { path: '/gfc_before.jpg', url: '/gfc_before.jpg', alt: 'Hairline transformation 3' },
+      { path: '/gfc_after.jpg', url: '/gfc_after.jpg', alt: 'Hairline transformation 4' },
+      { path: '/hair_treatment_premium.png', url: '/hair_treatment_premium.png', alt: 'Hairline transformation 5' },
+      { path: '/clinic_lobby_premium.png', url: '/clinic_lobby_premium.png', alt: 'Hairline transformation 6' }
+    ]
+  },
+  {
+    id: 'skin-trichology-evidence',
+    badge: 'Skin & Trichology Evidence',
+    title: 'Crown Density &',
+    title_highlight: 'Skin Texture Transformations',
+    description: 'Clinical documentation demonstrating vertex coverage and acne scar remodeling protocols.',
+    images: [
+      { path: '/hair_after.png', url: '/hair_after.png', alt: 'Clinical transformation 1' },
+      { path: '/acne_after.png', url: '/acne_after.png', alt: 'Clinical transformation 2' },
+      { path: '/gfc_after.jpg', url: '/gfc_after.jpg', alt: 'Clinical transformation 3' },
+      { path: '/skin_treatment_premium.png', url: '/skin_treatment_premium.png', alt: 'Clinical transformation 4' },
+      { path: '/laser_treatment_premium.png', url: '/laser_treatment_premium.png', alt: 'Clinical transformation 5' }
+    ]
+  }
 ];
 
 export default function BeforeAfter({ onBookTreatment }: BeforeAfterProps) {
   const [activeCategory, setActiveCategory] = useState<string>("hair");
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selectedImage, setSelectedImage] = useState<ArchiveImage | null>(null);
   const [caseStudies, setCaseStudies] = useState<CaseStudy[]>(DEFAULT_CASE_STUDIES);
+  const [resultArchives, setResultArchives] = useState<ResultArchiveItem[]>(DEFAULT_RESULT_ARCHIVES);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/result-archives`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          const mapped: ResultArchiveItem[] = data.map((a: any) => ({
+            id: a.id,
+            badge: a.badge,
+            title: a.title,
+            title_highlight: a.title_highlight || '',
+            description: a.description || '',
+            images: Array.isArray(a.images)
+              ? a.images.map((img: any) => ({
+                  path: typeof img === 'string' ? img : (img.path || img.url || ''),
+                  url: backendAssetUrl(typeof img === 'string' ? img : (img.url || img.path || '')),
+                  alt: typeof img === 'string' ? '' : (img.alt || ''),
+                  caption: typeof img === 'string' ? '' : (img.caption || '')
+                }))
+              : []
+          }));
+          setResultArchives(mapped);
+        }
+      })
+      .catch((err) => {
+        console.warn('Error loading result archives from backend API, using local fallbacks:', err);
+      });
+  }, []);
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/case-studies`)
@@ -505,145 +565,85 @@ export default function BeforeAfter({ onBookTreatment }: BeforeAfterProps) {
       {/* Photo Galleries Section */}
       <section style={{ backgroundColor: '#FAF7F2', padding: '65px 0' }}>
         <div className="container" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 20px' }}>
-          {/* Gallery 1 */}
-          <div className="reveal reveal-up" style={{ marginBottom: '60px' }}>
-            <div style={{ textAlign: 'center', marginBottom: '36px' }}>
-              <span style={{ 
-                display: 'inline-block',
-                padding: '4px 14px',
-                borderRadius: '9999px',
-                backgroundColor: 'rgba(83, 107, 76, 0.1)',
-                color: '#536B4C',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                marginBottom: '8px'
-              }}>
-                Hair Restoration Archive
-              </span>
-              <h2 style={{ fontFamily: 'var(--font-serif)', color: '#1E271F', fontSize: 'clamp(1.7rem, 3vw, 2.2rem)', margin: '4px 0 0' }}>
-                Hairline & Follicular <span style={{ color: '#536B4C' }}>Outcomes</span>
-              </h2>
-              <p style={{ maxWidth: '600px', margin: '10px auto 0', color: '#5E6E60', fontSize: '0.92rem' }}>
-                Verified clinical cases exhibiting post-procedure hairline density improvement and natural growth angles.
-              </p>
-            </div>
+          {resultArchives.map((archive, archiveIdx) => (
+            <div
+              key={archive.id}
+              className="reveal reveal-up"
+              style={{ marginBottom: archiveIdx === resultArchives.length - 1 ? 0 : '60px' }}
+            >
+              <div style={{ textAlign: 'center', marginBottom: '36px' }}>
+                <span style={{ 
+                  display: 'inline-block',
+                  padding: '4px 14px',
+                  borderRadius: '9999px',
+                  backgroundColor: 'rgba(83, 107, 76, 0.1)',
+                  color: '#536B4C',
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  marginBottom: '8px'
+                }}>
+                  {archive.badge}
+                </span>
+                <h2 style={{ fontFamily: 'var(--font-serif)', color: '#1E271F', fontSize: 'clamp(1.7rem, 3vw, 2.2rem)', margin: '4px 0 0' }}>
+                  {archive.title}{' '}
+                  {archive.title_highlight && (
+                    <span style={{ color: '#536B4C' }}>{archive.title_highlight}</span>
+                  )}
+                </h2>
+                {archive.description && (
+                  <p style={{ maxWidth: '600px', margin: '10px auto 0', color: '#5E6E60', fontSize: '0.92rem' }}>
+                    {archive.description}
+                  </p>
+                )}
+              </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '18px' }}>
-              {HAIRLINE_GLOWUP_GALLERY.map((imgUrl, idx) => (
-                <div 
-                  key={idx} 
-                  onClick={() => setSelectedImage(imgUrl)}
-                  style={{ 
-                    cursor: 'pointer', 
-                    borderRadius: '16px', 
-                    overflow: 'hidden', 
-                    border: '1px solid rgba(215, 203, 190, 0.7)',
-                    aspectRatio: '1/1',
-                    background: '#EBE5DC',
-                    boxShadow: '0 4px 12px rgba(83, 107, 76, 0.05)',
-                    position: 'relative'
-                  }}
-                >
-                  <img 
-                    src={imgUrl} 
-                    alt={`Hairline transformation ${idx + 1}`} 
-                    loading="lazy"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s ease' }}
-                    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.06)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
-                  />
-                  <div style={{
-                    position: 'absolute',
-                    top: '10px',
-                    right: '10px',
-                    width: '30px',
-                    height: '30px',
-                    borderRadius: '50%',
-                    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                    backdropFilter: 'blur(4px)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#FFFFFF'
-                  }}>
-                    <Eye size={15} />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '18px' }}>
+                {archive.images.map((img, idx) => (
+                  <div 
+                    key={`${archive.id}-${idx}`} 
+                    onClick={() => setSelectedImage(img)}
+                    style={{ 
+                      cursor: 'pointer', 
+                      borderRadius: '16px', 
+                      overflow: 'hidden', 
+                      border: '1px solid rgba(215, 203, 190, 0.7)',
+                      aspectRatio: '1/1',
+                      background: '#EBE5DC',
+                      boxShadow: '0 4px 12px rgba(83, 107, 76, 0.05)',
+                      position: 'relative'
+                    }}
+                  >
+                    <img 
+                      src={img.url} 
+                      alt={img.alt || `${archive.badge} ${idx + 1}`} 
+                      loading="lazy"
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s ease' }}
+                      onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.06)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
+                    />
+                    <div style={{
+                      position: 'absolute',
+                      top: '10px',
+                      right: '10px',
+                      width: '30px',
+                      height: '30px',
+                      borderRadius: '50%',
+                      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                      backdropFilter: 'blur(4px)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#FFFFFF'
+                    }}>
+                      <Eye size={15} />
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-
-          {/* Gallery 2 */}
-          <div className="reveal reveal-up">
-            <div style={{ textAlign: 'center', marginBottom: '36px' }}>
-              <span style={{ 
-                display: 'inline-block',
-                padding: '4px 14px',
-                borderRadius: '9999px',
-                backgroundColor: 'rgba(83, 107, 76, 0.1)',
-                color: '#536B4C',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                marginBottom: '8px'
-              }}>
-                Skin & Trichology Evidence
-              </span>
-              <h2 style={{ fontFamily: 'var(--font-serif)', color: '#1E271F', fontSize: 'clamp(1.7rem, 3vw, 2.2rem)', margin: '4px 0 0' }}>
-                Crown Density & <span style={{ color: '#536B4C' }}>Skin Texture Transformations</span>
-              </h2>
-              <p style={{ maxWidth: '600px', margin: '10px auto 0', color: '#5E6E60', fontSize: '0.92rem' }}>
-                Clinical documentation demonstrating vertex coverage and acne scar remodeling protocols.
-              </p>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '18px' }}>
-              {VERTEX_TRANSPLANT_GALLERY.map((imgUrl, idx) => (
-                <div 
-                  key={idx} 
-                  onClick={() => setSelectedImage(imgUrl)}
-                  style={{ 
-                    cursor: 'pointer', 
-                    borderRadius: '16px', 
-                    overflow: 'hidden', 
-                    border: '1px solid rgba(215, 203, 190, 0.7)',
-                    aspectRatio: '1/1',
-                    background: '#EBE5DC',
-                    boxShadow: '0 4px 12px rgba(83, 107, 76, 0.05)',
-                    position: 'relative'
-                  }}
-                >
-                  <img 
-                    src={imgUrl} 
-                    alt={`Clinical transformation ${idx + 1}`} 
-                    loading="lazy"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.4s ease' }}
-                    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.06)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
-                  />
-                  <div style={{
-                    position: 'absolute',
-                    top: '10px',
-                    right: '10px',
-                    width: '30px',
-                    height: '30px',
-                    borderRadius: '50%',
-                    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                    backdropFilter: 'blur(4px)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#FFFFFF'
-                  }}>
-                    <Eye size={15} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          ))}
         </div>
       </section>
 
@@ -694,8 +694,8 @@ export default function BeforeAfter({ onBookTreatment }: BeforeAfterProps) {
               <X size={18} />
             </button>
             <img 
-              src={selectedImage} 
-              alt="High resolution clinical case result" 
+              src={selectedImage.url} 
+              alt={selectedImage.alt || 'High resolution clinical case result'} 
               style={{ 
                 maxWidth: '100%', 
                 maxHeight: '82vh', 
@@ -705,7 +705,12 @@ export default function BeforeAfter({ onBookTreatment }: BeforeAfterProps) {
                 boxShadow: '0 25px 60px rgba(0, 0, 0, 0.45)' 
               }} 
             />
-            <p style={{ color: 'rgba(255, 255, 255, 0.8)', textAlign: 'center', marginTop: '12px', fontSize: '0.85rem' }}>
+            {selectedImage.caption && (
+              <p style={{ color: '#FFFFFF', textAlign: 'center', marginTop: '12px', fontSize: '0.92rem', maxWidth: '640px', marginLeft: 'auto', marginRight: 'auto' }}>
+                {selectedImage.caption}
+              </p>
+            )}
+            <p style={{ color: 'rgba(255, 255, 255, 0.8)', textAlign: 'center', marginTop: '8px', fontSize: '0.85rem' }}>
               Click anywhere outside or the close icon to return
             </p>
           </div>
