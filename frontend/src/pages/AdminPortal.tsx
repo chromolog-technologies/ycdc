@@ -50,6 +50,7 @@ export default function AdminPortal() {
   const [subCrmTab, setSubCrmTab] = useState<'all' | 'whatsapp' | 'calls' | 'appointments' | 'screenings' | 'contacts' | 'careers'>('all');
   const [crmTempFilter, setCrmTempFilter] = useState<'All' | 'Hot' | 'Warm' | 'Cold'>('All');
   const [crmStatusFilter, setCrmStatusFilter] = useState<string>('All');
+  const [crmFollowUpOnly, setCrmFollowUpOnly] = useState<boolean>(false);
   const [crmSearch, setCrmSearch] = useState<string>('');
   const [leadFollowUpDate, setLeadFollowUpDate] = useState('');
   const [leadAssignedTo, setLeadAssignedTo] = useState('');
@@ -698,6 +699,10 @@ export default function AdminPortal() {
     return 'All Branches (Super Admin)';
   };
 
+  const todayIso = new Date().toISOString().split('T')[0];
+  const isFollowUpDue = (l: any) =>
+    Boolean(l.follow_up_date && l.follow_up_date <= todayIso && !['Converted', 'Not Interested', 'Closed'].includes(l.status));
+
   // Leads Sub-filtering & Search
   const filteredLeads = leads.filter(l => {
     const matchesTab = (() => {
@@ -713,6 +718,7 @@ export default function AdminPortal() {
     if (!matchesTab) return false;
     if (crmTempFilter !== 'All' && (l.temperature || 'Warm') !== crmTempFilter) return false;
     if (crmStatusFilter !== 'All' && l.status !== crmStatusFilter) return false;
+    if (crmFollowUpOnly && !isFollowUpDue(l)) return false;
     if (crmSearch.trim()) {
       const q = crmSearch.trim().toLowerCase();
       const hay = `${l.patient_name || ''} ${l.patient_phone || ''} ${l.service_requested || ''} ${l.notes || ''}`.toLowerCase();
@@ -721,15 +727,18 @@ export default function AdminPortal() {
     return true;
   });
 
-  const todayIso = new Date().toISOString().split('T')[0];
   const crmSummary = {
     total: leads.length,
     hot: leads.filter(l => l.temperature === 'Hot').length,
     warm: leads.filter(l => (l.temperature || 'Warm') === 'Warm').length,
     cold: leads.filter(l => l.temperature === 'Cold').length,
     appointmentGiven: leads.filter(l => l.status === 'Appointment Given').length,
-    followUpDue: leads.filter(l => l.follow_up_date && l.follow_up_date <= todayIso && !['Converted', 'Not Interested', 'Closed'].includes(l.status)).length
+    followUpDue: leads.filter(isFollowUpDue).length,
+    whatsapp: leads.filter(l => l.source === 'WhatsApp' || l.type === 'WhatsApp Enquiry').length,
+    calls: leads.filter(l => l.source === 'Phone Call' || l.type === 'Phone Call').length
   };
+
+  const defaultBranchLabel = user?.branch === 'bangalore' ? 'Whitefield, Bangalore' : 'Pattom, Trivandrum';
 
   // Calculate Monthly Statistics for Charts
   const getDonutChartData = () => {
@@ -870,16 +879,27 @@ export default function AdminPortal() {
   // Helper reset functions to close all active forms when changing tabs
   const resetAllForms = () => {
     setShowDocModal(false);
+    setCurrentDoc(null);
     setShowTestimonialModal(false);
+    setCurrentTestimonial(null);
     setShowTreatmentModal(false);
+    setCurrentTreatment(null);
     setShowCareCategoryModal(false);
+    setCurrentCareCategory(null);
     setShowGalleryModal(false);
+    setCurrentGallery(null);
     setShowJourneyModal(false);
+    setCurrentJourneyPost(null);
     setShowBlogModal(false);
+    setCurrentBlog(null);
     setShowCaseStudyModal(false);
+    setCurrentCaseStudy(null);
     setShowResultArchiveModal(false);
+    setCurrentResultArchive(null);
     setShowSeoModal(false);
+    setCurrentSeo(null);
     setShowAppointmentModal(false);
+    setCurrentAppointment(null);
     setSelectedLead(null);
   };
 
@@ -1359,7 +1379,7 @@ export default function AdminPortal() {
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                             <div>
                               <label className="form-label">Clinic Branch</label>
-                              <select name="branch" defaultValue="Pattom, Trivandrum" className="form-select">
+                              <select name="branch" defaultValue={defaultBranchLabel} className="form-select">
                                 <option value="Pattom, Trivandrum">Pattom, Trivandrum</option>
                                 <option value="Whitefield, Bangalore">Whitefield, Bangalore</option>
                               </select>
@@ -1368,9 +1388,33 @@ export default function AdminPortal() {
                               <label className="form-label">Enquiry Type</label>
                               <select name="type" defaultValue="Appointment" className="form-select">
                                 <option value="Appointment">Appointment Slot</option>
+                                <option value="WhatsApp Enquiry">WhatsApp Enquiry</option>
+                                <option value="Phone Call">Phone Call</option>
                                 <option value="Online Consultation">Virtual Screening</option>
                                 <option value="Contact">General Contact Message</option>
                               </select>
+                            </div>
+                          </div>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
+                            <div>
+                              <label className="form-label">Lead Source</label>
+                              <select name="source" defaultValue="Phone Call" className="form-select">
+                                {['Website', 'WhatsApp', 'Phone Call', 'Walk-in', 'Instagram', 'Referral', 'Other'].map((src) => (
+                                  <option key={src} value={src}>{src}</option>
+                                ))}
+                              </select>
+                            </div>
+                            <div>
+                              <label className="form-label">Temperature</label>
+                              <select name="temperature" defaultValue="Warm" className="form-select">
+                                <option value="Hot">Hot</option>
+                                <option value="Warm">Warm</option>
+                                <option value="Cold">Cold</option>
+                              </select>
+                            </div>
+                            <div>
+                              <label className="form-label">Next Follow-up Date</label>
+                              <input type="date" name="follow_up_date" className="form-input" />
                             </div>
                           </div>
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
@@ -1422,14 +1466,19 @@ export default function AdminPortal() {
                             <label className="form-label">Internal Follow-up Notes</label>
                             <textarea name="notes" className="form-textarea" rows={2} placeholder="Add clinical follow-up remarks..." />
                           </div>
-                          <div>
-                            <label className="form-label">Workflow Status</label>
-                            <select name="status" defaultValue="Pending" className="form-select">
-                              <option value="Pending">Pending Review</option>
-                              <option value="Contacted">Contacted / Scheduled</option>
-                              <option value="Confirmed">Confirmed (Time Slot Booked)</option>
-                              <option value="Closed">Closed / Completed</option>
-                            </select>
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                            <div>
+                              <label className="form-label">Workflow Status</label>
+                              <select name="status" defaultValue="Pending" className="form-select">
+                                {['Pending', 'Contacted', 'Follow-up', 'Appointment Given', 'Confirmed', 'Converted', 'Not Interested', 'Closed'].map((st) => (
+                                  <option key={st} value={st}>{st}</option>
+                                ))}
+                              </select>
+                            </div>
+                            <div>
+                              <label className="form-label">Assigned To</label>
+                              <input type="text" name="assigned_to" defaultValue={user?.name || ''} className="form-input" placeholder="Staff name" />
+                            </div>
                           </div>
                           <button type="submit" className="btn btn-accent" style={{ width: '100%', marginTop: '10px' }}>
                             Schedule Appointment
@@ -1446,56 +1495,121 @@ export default function AdminPortal() {
                           </p>
                         </div>
 
-                        {/* KPI Cards Grid */}
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '14px', marginBottom: '26px' }}>
-                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('All'); setCrmStatusFilter('All'); }} style={{ padding: '16px', borderRadius: '8px', borderLeft: '4px solid var(--plum-800)', cursor: 'pointer' }}>
-                            <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: 'var(--muted-charcoal)', textTransform: 'uppercase' }}>Total Leads</div>
-                            <h4 style={{ fontSize: '1.7rem', margin: '6px 0 0', fontWeight: 'bold', color: 'var(--plum-900)' }}>{crmSummary.total}</h4>
+                        {/* Lead CRM Pipeline KPI Cards Grid */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: '12px', marginBottom: '20px' }}>
+                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('All'); setCrmStatusFilter('All'); setCrmFollowUpOnly(false); }} style={{ padding: '14px 16px', borderRadius: '8px', borderLeft: '4px solid var(--plum-800)', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.68rem', fontWeight: 'bold', color: 'var(--muted-charcoal)', textTransform: 'uppercase' }}>Total Leads</div>
+                            <h4 style={{ fontSize: '1.65rem', margin: '4px 0 0', fontWeight: 'bold', color: 'var(--plum-900)' }}>{crmSummary.total}</h4>
                           </div>
-                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('Hot'); setCrmStatusFilter('All'); }} style={{ padding: '16px', borderRadius: '8px', borderLeft: '4px solid #dc2626', cursor: 'pointer' }}>
-                            <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#b91c1c', textTransform: 'uppercase' }}>Hot Leads</div>
-                            <h4 style={{ fontSize: '1.7rem', margin: '6px 0 0', fontWeight: 'bold', color: '#dc2626' }}>{crmSummary.hot}</h4>
+                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('Hot'); setCrmStatusFilter('All'); setCrmFollowUpOnly(false); }} style={{ padding: '14px 16px', borderRadius: '8px', borderLeft: '4px solid #dc2626', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.68rem', fontWeight: 'bold', color: '#b91c1c', textTransform: 'uppercase' }}>Hot Leads</div>
+                            <h4 style={{ fontSize: '1.65rem', margin: '4px 0 0', fontWeight: 'bold', color: '#dc2626' }}>{crmSummary.hot}</h4>
                           </div>
-                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('Warm'); setCrmStatusFilter('All'); }} style={{ padding: '16px', borderRadius: '8px', borderLeft: '4px solid #d97706', cursor: 'pointer' }}>
-                            <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#b45309', textTransform: 'uppercase' }}>Warm Leads</div>
-                            <h4 style={{ fontSize: '1.7rem', margin: '6px 0 0', fontWeight: 'bold', color: '#d97706' }}>{crmSummary.warm}</h4>
+                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('Warm'); setCrmStatusFilter('All'); setCrmFollowUpOnly(false); }} style={{ padding: '14px 16px', borderRadius: '8px', borderLeft: '4px solid #d97706', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.68rem', fontWeight: 'bold', color: '#b45309', textTransform: 'uppercase' }}>Warm Leads</div>
+                            <h4 style={{ fontSize: '1.65rem', margin: '4px 0 0', fontWeight: 'bold', color: '#d97706' }}>{crmSummary.warm}</h4>
                           </div>
-                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('Cold'); setCrmStatusFilter('All'); }} style={{ padding: '16px', borderRadius: '8px', borderLeft: '4px solid #2563eb', cursor: 'pointer' }}>
-                            <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#1d4ed8', textTransform: 'uppercase' }}>Cold Leads</div>
-                            <h4 style={{ fontSize: '1.7rem', margin: '6px 0 0', fontWeight: 'bold', color: '#2563eb' }}>{crmSummary.cold}</h4>
+                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('Cold'); setCrmStatusFilter('All'); setCrmFollowUpOnly(false); }} style={{ padding: '14px 16px', borderRadius: '8px', borderLeft: '4px solid #2563eb', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.68rem', fontWeight: 'bold', color: '#1d4ed8', textTransform: 'uppercase' }}>Cold Leads</div>
+                            <h4 style={{ fontSize: '1.65rem', margin: '4px 0 0', fontWeight: 'bold', color: '#2563eb' }}>{crmSummary.cold}</h4>
                           </div>
-                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('All'); setCrmStatusFilter('Appointment Given'); }} style={{ padding: '16px', borderRadius: '8px', borderLeft: '4px solid #16a34a', cursor: 'pointer' }}>
-                            <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#15803d', textTransform: 'uppercase' }}>Appt Given</div>
-                            <h4 style={{ fontSize: '1.7rem', margin: '6px 0 0', fontWeight: 'bold', color: '#16a34a' }}>{crmSummary.appointmentGiven}</h4>
+                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('All'); setCrmStatusFilter('Appointment Given'); setCrmFollowUpOnly(false); }} style={{ padding: '14px 16px', borderRadius: '8px', borderLeft: '4px solid #16a34a', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.68rem', fontWeight: 'bold', color: '#15803d', textTransform: 'uppercase' }}>Appt Given</div>
+                            <h4 style={{ fontSize: '1.65rem', margin: '4px 0 0', fontWeight: 'bold', color: '#16a34a' }}>{crmSummary.appointmentGiven}</h4>
                           </div>
-                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); }} style={{ padding: '16px', borderRadius: '8px', borderLeft: '4px solid #7c3aed', cursor: 'pointer' }}>
-                            <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#6d28d9', textTransform: 'uppercase' }}>Follow-up Due</div>
-                            <h4 style={{ fontSize: '1.7rem', margin: '6px 0 0', fontWeight: 'bold', color: '#7c3aed' }}>{crmSummary.followUpDue}</h4>
+                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('All'); setCrmStatusFilter('All'); setCrmFollowUpOnly(true); }} style={{ padding: '14px 16px', borderRadius: '8px', borderLeft: '4px solid #7c3aed', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.68rem', fontWeight: 'bold', color: '#6d28d9', textTransform: 'uppercase' }}>Follow-up Due</div>
+                            <h4 style={{ fontSize: '1.65rem', margin: '4px 0 0', fontWeight: 'bold', color: '#7c3aed' }}>{crmSummary.followUpDue}</h4>
                           </div>
+                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('whatsapp'); setCrmTempFilter('All'); setCrmStatusFilter('All'); setCrmFollowUpOnly(false); }} style={{ padding: '14px 16px', borderRadius: '8px', borderLeft: '4px solid #059669', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.68rem', fontWeight: 'bold', color: '#047857', textTransform: 'uppercase' }}>WhatsApp</div>
+                            <h4 style={{ fontSize: '1.65rem', margin: '4px 0 0', fontWeight: 'bold', color: '#059669' }}>{crmSummary.whatsapp}</h4>
+                          </div>
+                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('calls'); setCrmTempFilter('All'); setCrmStatusFilter('All'); setCrmFollowUpOnly(false); }} style={{ padding: '14px 16px', borderRadius: '8px', borderLeft: '4px solid #0284c7', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.68rem', fontWeight: 'bold', color: '#0369a1', textTransform: 'uppercase' }}>Phone Calls</div>
+                            <h4 style={{ fontSize: '1.65rem', margin: '4px 0 0', fontWeight: 'bold', color: '#0284c7' }}>{crmSummary.calls}</h4>
+                          </div>
+                        </div>
+
+                        {/* Content & Clinic Resources Summary */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '10px', marginBottom: '26px' }}>
+                          {[
+                            { label: 'Clinicians', count: doctors.length, tab: 'doctors' as const, color: '#b45309' },
+                            { label: 'Treatments', count: treatments.length, tab: 'treatments' as const, color: '#15803d' },
+                            { label: 'Care Categories', count: careCategories.length, tab: 'carecategories' as const, color: 'var(--plum-800)' },
+                            { label: 'Gallery Items', count: gallery.length, tab: 'gallery' as const, color: '#0284c7' },
+                            { label: 'Journey Posts', count: journeyPosts.length, tab: 'journey' as const, color: '#db2777' },
+                            { label: 'Blog Articles', count: blogs.length, tab: 'blogs' as const, color: '#4f46e5' },
+                            { label: 'Case Studies', count: caseStudies.length, tab: 'casestudies' as const, color: '#9333ea' },
+                            { label: 'Result Archives', count: resultArchives.length, tab: 'resultarchives' as const, color: '#0f766e' },
+                            { label: 'Testimonials', count: testimonials.length, tab: 'testimonials' as const, color: '#0369a1' }
+                          ].map((item) => (
+                            <div
+                              key={item.tab}
+                              onClick={() => { resetAllForms(); setActiveTab(item.tab); }}
+                              style={{ padding: '10px 12px', borderRadius: '8px', background: 'var(--silk-50)', border: '1px solid var(--silk-200)', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                            >
+                              <span style={{ fontSize: '0.72rem', fontWeight: '600', color: 'var(--muted-charcoal)' }}>{item.label}</span>
+                              <strong style={{ fontSize: '1rem', color: item.color }}>{item.count}</strong>
+                            </div>
+                          ))}
                         </div>
 
                         {/* Quick Actions Panel */}
                         <div className="glass" style={{ padding: '20px', borderRadius: '8px', marginBottom: '30px', border: '1px solid var(--silk-200)', backgroundColor: 'var(--silk-50)' }}>
                           <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: 'var(--plum-900)', marginBottom: '12px' }}>⚡ Operations Quick Actions</div>
-                          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                            <button onClick={() => { resetAllForms(); setCurrentAppointment(null); setActiveTab('crm'); setShowAppointmentModal(true); }} className="btn btn-primary" style={{ padding: '8px 16px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                            <button onClick={() => { resetAllForms(); setCurrentAppointment(null); setActiveTab('crm'); setShowAppointmentModal(true); }} className="btn btn-primary" style={{ padding: '8px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
                               <PlusCircle size={14} /> Add Lead (WhatsApp / Call)
                             </button>
-                            <button onClick={() => { resetAllForms(); setShowAppointmentModal(true); }} className="btn btn-outline" style={{ padding: '8px 16px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <button onClick={() => { resetAllForms(); setCurrentAppointment(null); setShowAppointmentModal(true); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
                               <PlusCircle size={14} /> Add Appointment
                             </button>
-                            <button onClick={() => { resetAllForms(); setActiveTab('doctors'); setShowDocModal(true); }} className="btn btn-primary" style={{ padding: '8px 16px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <PlusCircle size={14} /> Add Doctor
-                            </button>
-                            <button onClick={() => { resetAllForms(); setActiveTab('testimonials'); setShowTestimonialModal(true); }} className="btn btn-primary" style={{ padding: '8px 16px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <PlusCircle size={14} /> Add Testimonial
-                            </button>
-                            <button onClick={() => { resetAllForms(); setActiveTab('blogs'); setShowBlogModal(true); }} className="btn btn-primary" style={{ padding: '8px 16px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <PlusCircle size={14} /> Publish Blog
-                            </button>
-                            <button onClick={() => { resetAllForms(); setActiveTab('casestudies'); setShowCaseStudyModal(true); }} className="btn btn-primary" style={{ padding: '8px 16px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <PlusCircle size={14} /> Add Case Study
-                            </button>
+                            {hasPermission('manage-doctors') && (
+                              <button onClick={() => { resetAllForms(); setActiveTab('doctors'); setShowDocModal(true); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <PlusCircle size={14} /> Add Doctor
+                              </button>
+                            )}
+                            {hasPermission('manage-treatments') && (
+                              <>
+                                <button onClick={() => { resetAllForms(); setActiveTab('treatments'); setShowTreatmentModal(true); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <PlusCircle size={14} /> Add Treatment
+                                </button>
+                                <button onClick={() => { resetAllForms(); setActiveTab('carecategories'); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem' }}>
+                                  Care Categories
+                                </button>
+                              </>
+                            )}
+                            {hasPermission('manage-gallery') && (
+                              <>
+                                <button onClick={() => { resetAllForms(); setActiveTab('gallery'); setShowGalleryModal(true); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <PlusCircle size={14} /> Add Gallery
+                                </button>
+                                <button onClick={() => { resetAllForms(); setActiveTab('journey'); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem' }}>
+                                  Follow Our Journey
+                                </button>
+                              </>
+                            )}
+                            {hasPermission('manage-testimonials') && (
+                              <button onClick={() => { resetAllForms(); setActiveTab('testimonials'); setShowTestimonialModal(true); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <PlusCircle size={14} /> Add Testimonial
+                              </button>
+                            )}
+                            {hasPermission('manage-blogs') && (
+                              <button onClick={() => { resetAllForms(); setActiveTab('blogs'); setShowBlogModal(true); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <PlusCircle size={14} /> Publish Blog
+                              </button>
+                            )}
+                            {hasPermission('manage-case-studies') && (
+                              <>
+                                <button onClick={() => { resetAllForms(); setActiveTab('casestudies'); setShowCaseStudyModal(true); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <PlusCircle size={14} /> Add Case Study
+                                </button>
+                                <button onClick={() => { resetAllForms(); setActiveTab('resultarchives'); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem' }}>
+                                  Result Archives
+                                </button>
+                              </>
+                            )}
                           </div>
                         </div>
 
@@ -1608,11 +1722,19 @@ export default function AdminPortal() {
                                       <td style={{ padding: '10px 8px' }}>
                                         <div style={{ fontWeight: 'bold', color: 'var(--plum-900)' }}>{l.patient_name}</div>
                                         <div style={{ fontSize: '0.75rem', color: 'var(--muted-charcoal)' }}>{l.patient_phone}</div>
+                                        {(l.service_requested || l.concern_type) && (
+                                          <div style={{ fontSize: '0.72rem', color: 'var(--gold-600)' }}>{l.service_requested || l.concern_type}</div>
+                                        )}
                                       </td>
                                       <td style={{ padding: '10px 8px' }}>
                                         <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: '30px', backgroundColor: 'var(--silk-200)', color: 'var(--charcoal)', fontWeight: '600' }}>
                                           {l.source || 'Website'}
                                         </span>
+                                        {l.created_at && (
+                                          <div style={{ fontSize: '0.68rem', color: 'var(--muted-charcoal)', marginTop: '3px' }}>
+                                            {new Date(l.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                                          </div>
+                                        )}
                                       </td>
                                       <td style={{ padding: '10px 8px' }}>
                                         <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: '30px', fontWeight: 'bold', ...getTempBadgeStyle(l.temperature) }}>
@@ -1631,13 +1753,17 @@ export default function AdminPortal() {
                                         </div>
                                       </td>
                                       <td style={{ padding: '10px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                                        <button
-                                          onClick={() => { resetAllForms(); setActiveTab('crm'); setSubCrmTab('all'); selectLeadForCrm(l); }}
-                                          className="btn btn-outline"
-                                          style={{ padding: '4px 10px', fontSize: '0.74rem' }}
-                                        >
-                                          Manage
-                                        </button>
+                                        <div style={{ display: 'inline-flex', gap: '6px', alignItems: 'center' }}>
+                                          <a href={`tel:${l.patient_phone}`} className="btn btn-outline" style={{ padding: '4px 8px', fontSize: '0.72rem', textDecoration: 'none' }} title="Call">Call</a>
+                                          <a href={getWhatsAppHref(l.patient_phone)} target="_blank" rel="noopener noreferrer" className="btn btn-accent" style={{ padding: '4px 8px', fontSize: '0.72rem', textDecoration: 'none' }} title="WhatsApp">WA</a>
+                                          <button
+                                            onClick={() => { resetAllForms(); setActiveTab('crm'); setSubCrmTab('all'); selectLeadForCrm(l); }}
+                                            className="btn btn-outline"
+                                            style={{ padding: '4px 10px', fontSize: '0.72rem' }}
+                                          >
+                                            Manage
+                                          </button>
+                                        </div>
                                       </td>
                                     </tr>
                                   ))}
@@ -1712,7 +1838,7 @@ export default function AdminPortal() {
                             </div>
                             <div>
                               <label className="form-label">Clinic Branch</label>
-                              <select name="branch" defaultValue={currentAppointment?.branch || 'Pattom, Trivandrum'} className="form-select">
+                              <select name="branch" defaultValue={currentAppointment?.branch || defaultBranchLabel} className="form-select">
                                 <option value="Pattom, Trivandrum">Pattom, Trivandrum</option>
                                 <option value="Whitefield, Bangalore">Whitefield, Bangalore</option>
                               </select>
@@ -1828,7 +1954,7 @@ export default function AdminPortal() {
                             <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', fontWeight: 'bold', color: '#15803d' }}>Appt Given</div>
                             <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#16a34a' }}>{crmSummary.appointmentGiven}</div>
                           </div>
-                          <div style={{ padding: '10px 12px', borderRadius: '8px', background: '#f5f3ff', border: '1px solid #ddd6fe' }}>
+                          <div onClick={() => setCrmFollowUpOnly(!crmFollowUpOnly)} style={{ padding: '10px 12px', borderRadius: '8px', background: '#f5f3ff', border: crmFollowUpOnly ? '2px solid #7c3aed' : '1px solid #ddd6fe', cursor: 'pointer' }}>
                             <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', fontWeight: 'bold', color: '#6d28d9' }}>Follow-up Due</div>
                             <div style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#7c3aed' }}>{crmSummary.followUpDue}</div>
                           </div>
@@ -1882,8 +2008,8 @@ export default function AdminPortal() {
                               <option key={st} value={st}>{st}</option>
                             ))}
                           </select>
-                          {(crmTempFilter !== 'All' || crmStatusFilter !== 'All' || crmSearch) && (
-                            <button onClick={() => { setCrmTempFilter('All'); setCrmStatusFilter('All'); setCrmSearch(''); }} className="btn btn-outline" style={{ padding: '6px 10px', fontSize: '0.78rem' }}>Clear</button>
+                          {(crmTempFilter !== 'All' || crmStatusFilter !== 'All' || crmFollowUpOnly || crmSearch) && (
+                            <button onClick={() => { setCrmTempFilter('All'); setCrmStatusFilter('All'); setCrmFollowUpOnly(false); setCrmSearch(''); }} className="btn btn-outline" style={{ padding: '6px 10px', fontSize: '0.78rem' }}>Clear</button>
                           )}
                         </div>
 
@@ -2910,9 +3036,11 @@ export default function AdminPortal() {
                             <h3 style={{ fontFamily: 'var(--font-serif)', color: 'var(--plum-900)', fontSize: '1.8rem' }}>Blogs & Editorial</h3>
                             <p style={{ fontSize: '0.85rem', color: 'var(--muted-charcoal)', margin: 0 }}>Publish and edit skin care and hair wellness articles</p>
                           </div>
-                          <button onClick={() => { resetAllForms(); setShowBlogModal(true); }} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <PlusCircle size={16} /> Publish Post
-                          </button>
+                          {hasPermission('manage-blogs') && (
+                            <button onClick={() => { resetAllForms(); setShowBlogModal(true); }} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <PlusCircle size={16} /> Publish Post
+                            </button>
+                          )}
                         </div>
 
                         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
@@ -2941,10 +3069,12 @@ export default function AdminPortal() {
                                 <td style={{ padding: '12px', textTransform: 'capitalize' }}>{b.category}</td>
                                 <td style={{ padding: '12px' }}>{b.read_time}</td>
                                 <td style={{ padding: '12px', textAlign: 'right' }}>
-                                  <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                                    <button onClick={() => { resetAllForms(); setCurrentBlog(b); setShowBlogModal(true); }} style={{ background: 'none', border: 'none', color: 'var(--plum-800)', cursor: 'pointer' }}><Edit size={16} /></button>
-                                    <button onClick={() => deleteBlog(b.id)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}><Trash2 size={16} /></button>
-                                  </div>
+                                  {hasPermission('manage-blogs') && (
+                                    <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                                      <button onClick={() => { resetAllForms(); setCurrentBlog(b); setShowBlogModal(true); }} style={{ background: 'none', border: 'none', color: 'var(--plum-800)', cursor: 'pointer' }}><Edit size={16} /></button>
+                                      <button onClick={() => deleteBlog(b.id)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}><Trash2 size={16} /></button>
+                                    </div>
+                                  )}
                                 </td>
                               </tr>
                             ))}
@@ -3039,9 +3169,11 @@ export default function AdminPortal() {
                             <h3 style={{ fontFamily: 'var(--font-serif)', color: 'var(--plum-900)', fontSize: '1.8rem' }}>Before & After Case Studies</h3>
                             <p style={{ fontSize: '0.85rem', color: 'var(--muted-charcoal)', margin: 0 }}>Configure clinical resurfacing results and comparative slider galleries</p>
                           </div>
-                          <button onClick={() => { resetAllForms(); setShowCaseStudyModal(true); }} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <PlusCircle size={16} /> Add Case Study
-                          </button>
+                          {hasPermission('manage-case-studies') && (
+                            <button onClick={() => { resetAllForms(); setShowCaseStudyModal(true); }} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <PlusCircle size={16} /> Add Case Study
+                            </button>
+                          )}
                         </div>
 
                         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
@@ -3069,10 +3201,12 @@ export default function AdminPortal() {
                                 <td style={{ padding: '12px' }}>{cs.doctor}</td>
                                 <td style={{ padding: '12px' }}>{cs.concern}</td>
                                 <td style={{ padding: '12px', textAlign: 'right' }}>
-                                  <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                                    <button onClick={() => { resetAllForms(); setCurrentCaseStudy(cs); setShowCaseStudyModal(true); }} style={{ background: 'none', border: 'none', color: 'var(--plum-800)', cursor: 'pointer' }}><Edit size={16} /></button>
-                                    <button onClick={() => deleteCaseStudy(cs.id)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}><Trash2 size={16} /></button>
-                                  </div>
+                                  {hasPermission('manage-case-studies') && (
+                                    <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                                      <button onClick={() => { resetAllForms(); setCurrentCaseStudy(cs); setShowCaseStudyModal(true); }} style={{ background: 'none', border: 'none', color: 'var(--plum-800)', cursor: 'pointer' }}><Edit size={16} /></button>
+                                      <button onClick={() => deleteCaseStudy(cs.id)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}><Trash2 size={16} /></button>
+                                    </div>
+                                  )}
                                 </td>
                               </tr>
                             ))}
@@ -3324,7 +3458,9 @@ export default function AdminPortal() {
                                 <td style={{ padding: '12px', fontSize: '0.8rem', maxWidth: '250px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{cfg.meta_description}</td>
                                 <td style={{ padding: '12px', fontSize: '0.8rem', maxWidth: '150px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{cfg.keywords || 'None'}</td>
                                 <td style={{ padding: '12px', textAlign: 'right' }}>
-                                  <button onClick={() => { resetAllForms(); setCurrentSeo(cfg); setShowSeoModal(true); }} style={{ background: 'none', border: 'none', color: 'var(--plum-800)', cursor: 'pointer' }}><Edit size={16} /></button>
+                                  {hasPermission('manage-seo') && (
+                                    <button onClick={() => { resetAllForms(); setCurrentSeo(cfg); setShowSeoModal(true); }} style={{ background: 'none', border: 'none', color: 'var(--plum-800)', cursor: 'pointer' }}><Edit size={16} /></button>
+                                  )}
                                 </td>
                               </tr>
                             ))}
