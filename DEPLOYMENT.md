@@ -131,7 +131,38 @@ Redeploy after changing variables. `frontend/vercel.json` handles page routing (
 
 ---
 
-## 6. Go-live checklist
+## 6. Hostinger (Git deploy, website + API on one domain)
+
+Live at `https://ycdc.chromologtechnologies.com`, whose document root is `public_html/ycdc`. The whole repo is deployed there; the root `.htaccess` sends `/api`, `/up` and `/uploads` to Laravel (`backend/public`), serves everything else from `frontend/dist`, and blocks source code, `.git` and `.env`.
+
+**Connect Git (hPanel → Websites → Manage → Advanced → GIT):**
+1. Empty `public_html/ycdc` first (Hostinger only clones into an empty folder).
+2. Repository: `https://github.com/chromolog-technologies/ycdc.git` (if the repo is private, use `git@github.com:chromolog-technologies/ycdc.git` and add hPanel's SSH key to GitHub → repo → Settings → Deploy keys). Branch: `main`. Install path: `ycdc`.
+3. Click **Create**, then **Deploy**.
+4. Auto-deploy: copy the webhook URL from **Auto Deployment** and add it in GitHub → repo → Settings → Webhooks (content type `application/json`, push events).
+
+**One-time backend setup (hPanel → Advanced → SSH access):**
+```bash
+cd ~/domains/*/public_html/ycdc/backend   # or the path hPanel shows for public_html/ycdc
+composer install --no-dev --optimize-autoloader
+cp .env.production.example .env           # APP_URL=https://ycdc.chromologtechnologies.com, DB from hPanel → Databases
+php artisan key:generate
+php artisan migrate --force
+php artisan db:seed --force               # first deploy only
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
+Set PHP to **8.5** in hPanel → Advanced → PHP Configuration. Add the cron job (hPanel → Advanced → Cron Jobs): `php ~/…/public_html/ycdc/backend/artisan schedule:run` every minute.
+
+**Frontend:** Hostinger does not run `npm`, so `frontend/dist` is committed. Before pushing frontend changes, rebuild it with:
+```bash
+cd frontend
+VITE_API_URL=/api VITE_SITE_URL=https://ycdc.chromologtechnologies.com npm run build
+```
+After a push that changes the backend, run `composer install`, `migrate --force` and the cache commands again over SSH.
+
+---
+
+## 7. Go-live checklist
 
 - [ ] Backend live on HTTPS, `/up` returns 200
 - [ ] `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, correct `APP_URL` and `CORS_ALLOWED_ORIGINS`

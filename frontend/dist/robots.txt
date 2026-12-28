@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://ycdc-navy.vercel.app/sitemap.xml
+Sitemap: https://ycdc.chromologtechnologies.com/sitemap.xml
