@@ -41,7 +41,7 @@ export default function AdminPortal() {
   const [loginLoading, setLoginLoading] = useState(false);
 
   // Active section tab
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'crm' | 'doctors' | 'testimonials' | 'treatments' | 'gallery' | 'blogs' | 'casestudies' | 'seo'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'crm' | 'doctors' | 'testimonials' | 'treatments' | 'carecategories' | 'gallery' | 'blogs' | 'casestudies' | 'seo'>('dashboard');
   
   // CRM sub-tabs
   const [subCrmTab, setSubCrmTab] = useState<'appointments' | 'screenings' | 'contacts' | 'careers'>('appointments');
@@ -51,6 +51,7 @@ export default function AdminPortal() {
   const [doctors, setDoctors] = useState<any[]>([]);
   const [testimonials, setTestimonials] = useState<any[]>([]);
   const [treatments, setTreatments] = useState<any[]>([]);
+  const [careCategories, setCareCategories] = useState<any[]>([]);
   const [gallery, setGallery] = useState<any[]>([]);
   const [blogs, setBlogs] = useState<any[]>([]);
   const [caseStudies, setCaseStudies] = useState<any[]>([]);
@@ -76,6 +77,10 @@ export default function AdminPortal() {
 
   const [showTreatmentModal, setShowTreatmentModal] = useState(false);
   const [currentTreatment, setCurrentTreatment] = useState<any | null>(null);
+
+  const [showCareCategoryModal, setShowCareCategoryModal] = useState(false);
+  const [currentCareCategory, setCurrentCareCategory] = useState<any | null>(null);
+  const [careItemsDraft, setCareItemsDraft] = useState<Array<{ title: string; desc: string; serviceId: string }>>([]);
 
   const [showGalleryModal, setShowGalleryModal] = useState(false);
   const [currentGallery, setCurrentGallery] = useState<any | null>(null);
@@ -122,6 +127,7 @@ export default function AdminPortal() {
       localStorage.setItem('ycdc_admin_user', JSON.stringify(data.user));
       setToken(data.token);
       setUser(data.user);
+      navigate('/admin/dashboard', { replace: true });
       showToastMessage('Successfully logged in!');
     } catch (err: any) {
       console.error(err);
@@ -162,6 +168,10 @@ export default function AdminPortal() {
       
       if (activeTab === 'treatments' || activeTab === 'dashboard') {
         setTreatments(await adminService.getServices());
+      }
+
+      if (activeTab === 'carecategories' || activeTab === 'dashboard') {
+        setCareCategories(await adminService.getCareCategories());
       } 
       
       if (activeTab === 'gallery' || activeTab === 'dashboard') {
@@ -310,6 +320,52 @@ export default function AdminPortal() {
     try {
       await adminService.deleteService(id);
       showToastMessage('Treatment deleted');
+      loadAllData();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // Care Categories (Home Page: Structured Clinical & Aesthetic Care) CRUD
+  const openCareCategoryForm = (cat: any | null) => {
+    resetAllForms();
+    setCurrentCareCategory(cat);
+    const items = Array.isArray(cat?.services) && cat.services.length > 0
+      ? cat.services.map((s: any) => ({
+          title: s.title || '',
+          desc: s.desc || '',
+          serviceId: s.serviceId || ''
+        }))
+      : [{ title: '', desc: '', serviceId: '' }];
+    setCareItemsDraft(items);
+    setShowCareCategoryModal(true);
+  };
+
+  const saveCareCategory = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    formData.set('active', formData.get('active') ? '1' : '0');
+    formData.set('services', JSON.stringify(careItemsDraft));
+    if (currentCareCategory) {
+      formData.append('_method', 'PUT');
+    }
+
+    try {
+      await adminService.submitCareCategory(currentCareCategory ? String(currentCareCategory.id) : null, formData);
+      showToastMessage(currentCareCategory ? 'Care category updated!' : 'Care category added!');
+      setShowCareCategoryModal(false);
+      loadAllData();
+    } catch (err: any) {
+      console.error(err);
+      alert(JSON.stringify(err.response?.data?.errors || err.response?.data?.message || err.message));
+    }
+  };
+
+  const deleteCareCategory = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this care category?')) return;
+    try {
+      await adminService.deleteCareCategory(id);
+      showToastMessage('Care category deleted');
       loadAllData();
     } catch (err) {
       console.error(err);
@@ -627,6 +683,7 @@ export default function AdminPortal() {
     setShowDocModal(false);
     setShowTestimonialModal(false);
     setShowTreatmentModal(false);
+    setShowCareCategoryModal(false);
     setShowGalleryModal(false);
     setShowBlogModal(false);
     setShowCaseStudyModal(false);
@@ -822,6 +879,18 @@ export default function AdminPortal() {
               }}
             >
               <Activity size={18} /> Treatments (Services)
+            </button>
+
+            <button 
+              onClick={() => { resetAllForms(); setActiveTab('carecategories'); }}
+              style={{
+                display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+                textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
+                backgroundColor: activeTab === 'carecategories' ? 'var(--plum-100)' : 'transparent',
+                color: activeTab === 'carecategories' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
+              }}
+            >
+              <Layers size={18} /> Care Categories
             </button>
 
             <button 
@@ -1769,14 +1838,6 @@ export default function AdminPortal() {
                             </div>
                           </div>
                           <div>
-                            <label className="form-label">Procedure Duration (Optional / Personalized)</label>
-                            <input type="text" name="duration" defaultValue={currentTreatment?.duration || ''} className="form-input" placeholder="e.g. Personalized / Varies by patient" />
-                          </div>
-                          <div>
-                            <label className="form-label">Estimate Price Range</label>
-                            <input type="text" name="price_range" defaultValue={currentTreatment?.price_range || ''} required className="form-input" placeholder="e.g. ₹2,500 - ₹5,000" />
-                          </div>
-                          <div>
                             <label className="form-label">Description overview</label>
                             <textarea name="description" defaultValue={currentTreatment?.description || ''} required className="form-textarea" rows={3} />
                           </div>
@@ -1821,8 +1882,6 @@ export default function AdminPortal() {
                             <tr style={{ borderBottom: '2px solid var(--silk-200)', color: 'var(--plum-900)', fontWeight: 'bold' }}>
                               <th style={{ padding: '12px' }}>Name</th>
                               <th style={{ padding: '12px' }}>Category</th>
-                              <th style={{ padding: '12px' }}>Duration</th>
-                              <th style={{ padding: '12px' }}>Price Range</th>
                               <th style={{ padding: '12px' }}>Status</th>
                               <th style={{ padding: '12px', textAlign: 'right' }}>Actions</th>
                             </tr>
@@ -1835,8 +1894,6 @@ export default function AdminPortal() {
                                   {tr.category}
                                   <div style={{ fontSize: '0.75rem', color: 'var(--muted-charcoal)' }}>{tr.category_name}</div>
                                 </td>
-                                <td style={{ padding: '12px' }}>{tr.duration || 'Personalized'}</td>
-                                <td style={{ padding: '12px' }}>{tr.price_range}</td>
                                 <td style={{ padding: '12px' }}>
                                   <span style={{ fontSize: '0.75rem', padding: '3px 8px', borderRadius: '30px', backgroundColor: tr.active ? '#dcfce7' : '#fee2e2', color: tr.active ? '#15803d' : '#b91c1c', fontWeight: 'bold' }}>
                                     {tr.active ? 'Active' : 'Inactive'}
@@ -1847,6 +1904,178 @@ export default function AdminPortal() {
                                     <button onClick={() => { resetAllForms(); setCurrentTreatment(tr); setShowTreatmentModal(true); }} style={{ background: 'none', border: 'none', color: 'var(--plum-800)', cursor: 'pointer' }}><Edit size={16} /></button>
                                     <button onClick={() => deleteTreatment(tr.id)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}><Trash2 size={16} /></button>
                                   </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* --- 4B. HOME PAGE CARE CATEGORIES CRUD --- */}
+                {activeTab === 'carecategories' && (
+                  <div>
+                    {showCareCategoryModal ? (
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--silk-200)', paddingBottom: '14px', marginBottom: '20px' }}>
+                          <h4 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', color: 'var(--plum-900)' }}>
+                            {currentCareCategory ? `Edit Care Category: ${currentCareCategory.tab_label}` : 'Add Home Page Care Category'}
+                          </h4>
+                          <button onClick={() => setShowCareCategoryModal(false)} className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>Cancel</button>
+                        </div>
+                        <form onSubmit={saveCareCategory} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                          {!currentCareCategory && (
+                            <div>
+                              <label className="form-label">Category Slug ID (lowercase, hyphenated)</label>
+                              <input type="text" name="id" required className="form-input" placeholder="e.g. skin, hair, laser, aesthetics" />
+                            </div>
+                          )}
+                          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px' }}>
+                            <div>
+                              <label className="form-label">Tab Label</label>
+                              <input type="text" name="tab_label" defaultValue={currentCareCategory?.tab_label || ''} required className="form-input" placeholder="e.g. Clinical Dermatology" />
+                            </div>
+                            <div>
+                              <label className="form-label">Sort Order</label>
+                              <input type="number" name="sort_order" defaultValue={currentCareCategory?.sort_order ?? 0} className="form-input" />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="form-label">Protocol Card Title</label>
+                            <input type="text" name="protocol_title" defaultValue={currentCareCategory?.protocol_title || ''} required className="form-input" placeholder="e.g. Clinical Dermatology" />
+                          </div>
+                          <div>
+                            <label className="form-label">Protocol Card Description</label>
+                            <textarea name="protocol_desc" defaultValue={currentCareCategory?.protocol_desc || ''} required className="form-textarea" rows={3} />
+                          </div>
+                          <div>
+                            <label className="form-label">Protocol Preview Image (Upload or Path)</label>
+                            {currentCareCategory?.protocol_image && (
+                              <div style={{ marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                <img src={backendAssetUrl(currentCareCategory.protocol_image_url || currentCareCategory.protocol_image)} alt="" style={{ width: '72px', height: '50px', objectFit: 'cover', borderRadius: '6px', border: '1px solid var(--silk-200)' }} />
+                                <span style={{ fontSize: '0.78rem', color: 'var(--muted-charcoal)' }}>{currentCareCategory.protocol_image}</span>
+                              </div>
+                            )}
+                            <input type="file" name="image" className="form-input" accept="image/*" />
+                            <input type="text" name="protocol_image" defaultValue={currentCareCategory?.protocol_image || ''} className="form-input" style={{ marginTop: '8px' }} placeholder="/skin_treatment_premium.png" />
+                          </div>
+
+                          <div>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                              <label className="form-label" style={{ margin: 0 }}>Procedure Cards (Home Page Left List)</label>
+                              <button
+                                type="button"
+                                className="btn btn-outline"
+                                style={{ padding: '6px 12px', fontSize: '0.78rem' }}
+                                onClick={() => setCareItemsDraft((prev) => [...prev, { title: '', desc: '', serviceId: '' }])}
+                              >
+                                + Add Card
+                              </button>
+                            </div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                              {careItemsDraft.map((item, idx) => (
+                                <div key={idx} style={{ border: '1px solid var(--silk-200)', borderRadius: '8px', padding: '12px', background: 'var(--silk-50)' }}>
+                                  <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr auto', gap: '8px', marginBottom: '8px', alignItems: 'center' }}>
+                                    <input
+                                      type="text"
+                                      className="form-input"
+                                      placeholder="Procedure Title"
+                                      value={item.title}
+                                      onChange={(e) => setCareItemsDraft((prev) => prev.map((row, i) => i === idx ? { ...row, title: e.target.value } : row))}
+                                    />
+                                    <input
+                                      type="text"
+                                      className="form-input"
+                                      placeholder="Service slug (optional)"
+                                      value={item.serviceId}
+                                      onChange={(e) => setCareItemsDraft((prev) => prev.map((row, i) => i === idx ? { ...row, serviceId: e.target.value } : row))}
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => setCareItemsDraft((prev) => prev.filter((_, i) => i !== idx))}
+                                      style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '4px' }}
+                                      title="Remove card"
+                                    >
+                                      <Trash2 size={16} />
+                                    </button>
+                                  </div>
+                                  <textarea
+                                    className="form-textarea"
+                                    rows={2}
+                                    placeholder="Short description shown on the home page card"
+                                    value={item.desc}
+                                    onChange={(e) => setCareItemsDraft((prev) => prev.map((row, i) => i === idx ? { ...row, desc: e.target.value } : row))}
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <input type="checkbox" name="active" defaultChecked={currentCareCategory ? currentCareCategory.active : true} id="cc-active" />
+                            <label htmlFor="cc-active" style={{ fontSize: '0.85rem', color: 'var(--charcoal)', cursor: 'pointer' }}>Active on home page</label>
+                          </div>
+                          <button type="submit" className="btn btn-accent" style={{ width: '100%', marginTop: '10px' }}>
+                            Save Care Category
+                          </button>
+                        </form>
+                      </div>
+                    ) : (
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+                          <div>
+                            <h3 style={{ fontFamily: 'var(--font-serif)', color: 'var(--plum-900)', fontSize: '1.8rem' }}>Care Categories</h3>
+                            <p style={{ fontSize: '0.85rem', color: 'var(--muted-charcoal)', margin: 0 }}>Manage the &ldquo;Structured Clinical &amp; Aesthetic Care&rdquo; section on the home page</p>
+                          </div>
+                          {hasPermission('manage-treatments') && (
+                            <button onClick={() => openCareCategoryForm(null)} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <PlusCircle size={16} /> Add Category
+                            </button>
+                          )}
+                        </div>
+
+                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                          <thead>
+                            <tr style={{ borderBottom: '2px solid var(--silk-200)', color: 'var(--plum-900)', fontWeight: 'bold' }}>
+                              <th style={{ padding: '12px' }}>Order</th>
+                              <th style={{ padding: '12px' }}>Tab Label</th>
+                              <th style={{ padding: '12px' }}>Protocol Card</th>
+                              <th style={{ padding: '12px' }}>Items</th>
+                              <th style={{ padding: '12px' }}>Status</th>
+                              <th style={{ padding: '12px', textAlign: 'right' }}>Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {careCategories.map((cat) => (
+                              <tr key={cat.id} style={{ borderBottom: '1px solid var(--silk-200)' }}>
+                                <td style={{ padding: '12px', fontWeight: 'bold' }}>{cat.sort_order}</td>
+                                <td style={{ padding: '12px', fontWeight: 'bold', color: 'var(--plum-900)' }}>
+                                  {cat.tab_label}
+                                  <div style={{ fontSize: '0.75rem', fontWeight: 'normal', color: 'var(--muted-charcoal)' }}>Key: {cat.id}</div>
+                                </td>
+                                <td style={{ padding: '12px' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                    {cat.protocol_image && (
+                                      <img src={backendAssetUrl(cat.protocol_image_url || cat.protocol_image)} alt="" style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '6px', border: '1px solid var(--silk-200)' }} />
+                                    )}
+                                    <span>{cat.protocol_title}</span>
+                                  </div>
+                                </td>
+                                <td style={{ padding: '12px' }}>{Array.isArray(cat.services) ? cat.services.length : 0} cards</td>
+                                <td style={{ padding: '12px' }}>
+                                  <span style={{ fontSize: '0.75rem', padding: '3px 8px', borderRadius: '30px', backgroundColor: cat.active ? '#dcfce7' : '#fee2e2', color: cat.active ? '#15803d' : '#b91c1c', fontWeight: 'bold' }}>
+                                    {cat.active ? 'Active' : 'Inactive'}
+                                  </span>
+                                </td>
+                                <td style={{ padding: '12px', textAlign: 'right' }}>
+                                  {hasPermission('manage-treatments') && (
+                                    <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                                      <button onClick={() => openCareCategoryForm(cat)} style={{ background: 'none', border: 'none', color: 'var(--plum-800)', cursor: 'pointer' }}><Edit size={16} /></button>
+                                      <button onClick={() => deleteCareCategory(cat.id)} style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer' }}><Trash2 size={16} /></button>
+                                    </div>
+                                  )}
                                 </td>
                               </tr>
                             ))}

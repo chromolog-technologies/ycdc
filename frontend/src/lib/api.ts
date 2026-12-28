@@ -34,7 +34,7 @@ api.interceptors.response.use(
       localStorage.removeItem('ycdc_admin_token');
       localStorage.removeItem('ycdc_admin_user');
       // Redirect to AdminPortal login state
-      window.location.href = '/admin';
+      window.location.href = '/admin/login';
     }
     return Promise.reject(error);
   }

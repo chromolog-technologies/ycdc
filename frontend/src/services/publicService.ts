@@ -24,5 +24,9 @@ export const publicService = {
   getCaseStudies: async () => {
     const res = await api.get('/case-studies');
     return res.data;
+  },
+  getCareCategories: async () => {
+    const res = await api.get('/care-categories');
+    return res.data;
   }
 };

@@ -85,6 +85,14 @@ Route::middleware(['admin.auth'])->prefix('admin')->group(function () {
     Route::post('/case-studies/{id}/edit', [AdminController::class, 'updateCaseStudy'])->name('admin.case_studies.update');
     Route::delete('/case-studies/{id}', [AdminController::class, 'deleteCaseStudy'])->name('admin.case_studies.delete');
 
+    // Home Page Care Categories (Structured Clinical & Aesthetic Care)
+    Route::get('/care-categories', [AdminController::class, 'careCategories'])->name('admin.care_categories');
+    Route::get('/care-categories/create', [AdminController::class, 'createCareCategory'])->name('admin.care_categories.create');
+    Route::post('/care-categories/create', [AdminController::class, 'storeCareCategory'])->name('admin.care_categories.store');
+    Route::get('/care-categories/{id}/edit', [AdminController::class, 'editCareCategory'])->name('admin.care_categories.edit');
+    Route::post('/care-categories/{id}/edit', [AdminController::class, 'updateCareCategory'])->name('admin.care_categories.update');
+    Route::delete('/care-categories/{id}', [AdminController::class, 'deleteCareCategory'])->name('admin.care_categories.delete');
+
     // Testimonials Management
     Route::get('/testimonials', [AdminController::class, 'testimonials'])->name('admin.testimonials');
     Route::get('/testimonials/create', [AdminController::class, 'createTestimonial'])->name('admin.testimonials.create');

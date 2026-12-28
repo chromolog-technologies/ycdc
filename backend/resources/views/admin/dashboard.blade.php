@@ -50,6 +50,17 @@
             </div>
         </div>
 
+        <!-- Card 4b -->
+        <div class="card" style="margin-bottom: 0; padding: 20px; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <span style="font-size: 0.75rem; text-transform: uppercase; font-weight: bold; color: var(--muted-charcoal);">Care Categories</span>
+                <h3 style="font-size: 2rem; font-family: 'Playfair Display', serif; color: var(--plum-800); margin-top: 4px;">{{ $stats['care_categories'] }}</h3>
+            </div>
+            <div style="background-color: var(--plum-100); color: var(--plum-800); width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+                🗂️
+            </div>
+        </div>
+
         <!-- Card 5 -->
         <div class="card" style="margin-bottom: 0; padding: 20px; display: flex; align-items: center; justify-content: space-between;">
             <div>
@@ -85,6 +96,7 @@
                 <a href="{{ route('admin.leads') }}" class="btn btn-gold">Manage Leads CRM</a>
                 <a href="{{ route('admin.doctors.create') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Add Doctor</a>
                 <a href="{{ route('admin.services.create') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Add Service</a>
+                <a href="{{ route('admin.care_categories') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Care Categories</a>
                 <a href="{{ route('admin.case_studies.create') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Add Case Study</a>
                 <a href="{{ route('admin.testimonials.create') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Add Testimonial</a>
                 <a href="{{ route('admin.blog.create') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Write Blog Post</a>

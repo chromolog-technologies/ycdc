@@ -19,7 +19,6 @@
                             <th>Treatment Name</th>
                             <th>Branch</th>
                             <th>Type</th>
-                            <th>Estimated Price</th>
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
@@ -56,7 +55,6 @@
                                         {{ ucfirst($service->procedure_type ?? 'cosmetic') }}
                                     </span>
                                 </td>
-                                <td style="font-weight: bold; color: var(--gold-600);">{{ $service->price_range }}</td>
                                 <td>
                                     <span class="badge" style="background-color: {{ $service->active ? 'rgba(0,128,0,0.1)' : 'rgba(0,0,0,0.05)' }}; color: {{ $service->active ? 'green' : 'var(--muted-charcoal)' }};">
                                         {{ $service->active ? 'Active' : 'Inactive' }}

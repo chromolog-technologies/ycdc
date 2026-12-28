@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import ConsultationForm from '../components/ConsultationForm';
 import useScrollReveal from '../hooks/useScrollReveal';
+import { API_BASE_URL, backendAssetUrl } from '../config';
 import type { PageId } from '../types/navigation';
 
 interface HomePageProps {
@@ -50,9 +51,8 @@ const HERO_MEDIA = {
   }
 };
 
-type CareCategory = 'skin' | 'hair' | 'laser' | 'aesthetics';
-
-const CARE_CATEGORIES_DATA: Record<CareCategory, {
+interface CareCategoryItem {
+  id: string;
   tabLabel: string;
   protocolTitle: string;
   protocolDesc: string;
@@ -60,10 +60,13 @@ const CARE_CATEGORIES_DATA: Record<CareCategory, {
   services: Array<{
     title: string;
     desc: string;
-    serviceId: string;
+    serviceId?: string;
   }>;
-}> = {
-  skin: {
+}
+
+const DEFAULT_CARE_CATEGORIES: CareCategoryItem[] = [
+  {
+    id: 'skin',
     tabLabel: 'Clinical Dermatology',
     protocolTitle: 'Clinical Dermatology',
     protocolDesc: 'Evidence-based therapies for healthy, clear, and resilient skin.',
@@ -91,7 +94,8 @@ const CARE_CATEGORIES_DATA: Record<CareCategory, {
       }
     ]
   },
-  hair: {
+  {
+    id: 'hair',
     tabLabel: 'Hair & Scalp Restoration',
     protocolTitle: 'Hair & Scalp Restoration',
     protocolDesc: 'Precision microsurgery and autologous bio-therapies for hair longevity.',
@@ -119,7 +123,8 @@ const CARE_CATEGORIES_DATA: Record<CareCategory, {
       }
     ]
   },
-  laser: {
+  {
+    id: 'laser',
     tabLabel: 'Advanced Laser Therapies',
     protocolTitle: 'Advanced Laser Therapies',
     protocolDesc: 'US-FDA approved laser systems delivering precise, safe rejuvenation.',
@@ -147,7 +152,8 @@ const CARE_CATEGORIES_DATA: Record<CareCategory, {
       }
     ]
   },
-  aesthetics: {
+  {
+    id: 'aesthetics',
     tabLabel: 'Aesthetic Cosmetology',
     protocolTitle: 'Aesthetic Cosmetology',
     protocolDesc: 'Refined anti-aging and facial contouring tailored to natural facial balance.',
@@ -175,7 +181,7 @@ const CARE_CATEGORIES_DATA: Record<CareCategory, {
       }
     ]
   }
-};
+];
 
 const TESTIMONIALS = [
   {
@@ -311,7 +317,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   onNavigateToPage,
   onOpenBookingModal
 }) => {
-  const [activeCareCategory, setActiveCareCategory] = useState<CareCategory>('skin');
+  const [careCategories, setCareCategories] = useState<CareCategoryItem[]>(DEFAULT_CARE_CATEGORIES);
+  const [activeCareCategory, setActiveCareCategory] = useState<string>('skin');
   const [activeStage, setActiveStage] = useState<number>(1);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
   const storiesScrollRef = useRef<HTMLDivElement>(null);
@@ -333,6 +340,30 @@ export const HomePage: React.FC<HomePageProps> = ({
   useEffect(() => {
     refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/care-categories`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          const mapped: CareCategoryItem[] = data.map((c: any) => ({
+            id: c.id,
+            tabLabel: c.tab_label,
+            protocolTitle: c.protocol_title,
+            protocolDesc: c.protocol_desc,
+            protocolImage: backendAssetUrl(c.protocol_image_url || c.protocol_image) || '/skin_treatment_premium.png',
+            services: Array.isArray(c.services) ? c.services : [],
+          }));
+          setCareCategories(mapped);
+          setActiveCareCategory((prev) =>
+            mapped.some((m) => m.id === prev) ? prev : mapped[0].id
+          );
+        }
+      })
+      .catch((err) => {
+        console.warn('Error loading care categories from backend API, using local fallbacks:', err);
+      });
+  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -427,7 +458,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   const currentTestimonial = TESTIMONIALS[testimonialIndex];
-  const careData = CARE_CATEGORIES_DATA[activeCareCategory];
+  const careData = careCategories.find((c) => c.id === activeCareCategory) || careCategories[0];
 
   // Scroll reveal observer for elements + automatic active stage on scroll
   useEffect(() => {
@@ -762,14 +793,13 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           {/* Category Tabs */}
           <div className="care-tabs-row mobile-horizontal-track reveal reveal-up">
-            {(Object.keys(CARE_CATEGORIES_DATA) as CareCategory[]).map((catKey) => {
-              const cat = CARE_CATEGORIES_DATA[catKey];
-              const isActive = activeCareCategory === catKey;
+            {careCategories.map((cat) => {
+              const isActive = careData?.id === cat.id;
               return (
                 <button
-                  key={catKey}
+                  key={cat.id}
                   type="button"
-                  onClick={() => setActiveCareCategory(catKey)}
+                  onClick={() => setActiveCareCategory(cat.id)}
                   className={`care-tab-btn ${isActive ? 'active' : ''}`}
                 >
                   {cat.tabLabel}

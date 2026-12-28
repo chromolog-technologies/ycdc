@@ -14,6 +14,10 @@ export const PAGE_PATHS: Record<PageId, string> = {
 };
 
 export const getPageFromPath = (path: string): PageId => {
-  const match = Object.entries(PAGE_PATHS).find(([, routePath]) => routePath === path);
+  const normalized = path.replace(/\/+$/, '') || '/';
+  if (normalized === '/admin' || normalized.startsWith('/admin/')) {
+    return 'admin';
+  }
+  const match = Object.entries(PAGE_PATHS).find(([, routePath]) => routePath === normalized);
   return (match?.[0] as PageId | undefined) ?? 'home';
 };

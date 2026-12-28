@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             ClinicSeeder::class,
             RolesAndPermissionsSeeder::class,
             BeforeAfterSeeder::class,
+            CareCategorySeeder::class,
         ]);
     }
 }

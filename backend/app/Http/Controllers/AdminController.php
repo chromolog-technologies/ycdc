@@ -11,6 +11,7 @@ use App\Models\BlogPost;
 use App\Models\Lead;
 use App\Models\SeoConfig;
 use App\Models\CaseStudy;
+use App\Models\CareCategory;
 use App\Models\Testimonial;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Hash;
@@ -67,6 +68,7 @@ class AdminController extends Controller
             'leads_pending' => Lead::where('status', 'Pending')->count(),
             'doctors' => Doctor::count(),
             'services' => Service::count(),
+            'care_categories' => CareCategory::count(),
             'blogs' => BlogPost::count(),
             'casestudies' => CaseStudy::count(),
             'testimonials' => Testimonial::count(),
@@ -192,7 +194,7 @@ class AdminController extends Controller
             'category_name' => 'required|string|max:255',
             'name' => 'required|string|max:255',
             'duration' => 'nullable|string|max:100',
-            'price_range' => 'required|string|max:255',
+            'price_range' => 'nullable|string|max:255',
             'description' => 'required|string',
             'science' => 'required|string',
             'treats' => 'required|string',
@@ -213,8 +215,8 @@ class AdminController extends Controller
             'category' => $request->category,
             'category_name' => $request->category_name,
             'name' => $request->name,
-            'duration' => $request->duration,
-            'price_range' => $request->price_range,
+            'duration' => $request->input('duration'),
+            'price_range' => $request->input('price_range'),
             'description' => $request->description,
             'science' => $request->science,
             'treats' => $request->treats,
@@ -242,7 +244,7 @@ class AdminController extends Controller
             'category_name' => 'required|string|max:255',
             'name' => 'required|string|max:255',
             'duration' => 'nullable|string|max:100',
-            'price_range' => 'required|string|max:255',
+            'price_range' => 'nullable|string|max:255',
             'description' => 'required|string',
             'science' => 'required|string',
             'treats' => 'required|string',
@@ -262,8 +264,8 @@ class AdminController extends Controller
             'category' => $request->category,
             'category_name' => $request->category_name,
             'name' => $request->name,
-            'duration' => $request->duration,
-            'price_range' => $request->price_range,
+            'duration' => $request->input('duration'),
+            'price_range' => $request->input('price_range'),
             'description' => $request->description,
             'science' => $request->science,
             'treats' => $request->treats,
@@ -836,5 +838,127 @@ class AdminController extends Controller
         }
         $user->delete();
         return redirect()->route('admin.users')->with('success', 'Staff account deleted.');
+    }
+
+    // ==========================================
+    // Home Page Care Categories Management
+    // ==========================================
+    public function careCategories()
+    {
+        $categories = CareCategory::orderBy('sort_order')->orderBy('id')->get();
+        return view('admin.care_categories', compact('categories'));
+    }
+
+    public function createCareCategory()
+    {
+        return view('admin.care_category_form', ['category' => null]);
+    }
+
+    public function storeCareCategory(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|string|max:100',
+            'tab_label' => 'required|string|max:255',
+            'protocol_title' => 'required|string|max:255',
+            'protocol_desc' => 'required|string',
+            'protocol_image' => 'nullable|string|max:500',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'sort_order' => 'nullable|integer',
+        ]);
+
+        $id = Str::slug($request->id ?: $request->tab_label);
+        if (!$id || CareCategory::where('id', $id)->exists()) {
+            return back()->withErrors(['id' => 'Please provide a unique, valid category slug.'])->withInput();
+        }
+
+        $imagePath = $request->input('protocol_image') ?: null;
+        if ($request->hasFile('image')) {
+            $imageName = time() . '_' . $id . '.' . $request->file('image')->guessExtension();
+            $request->file('image')->move(public_path('uploads/care-categories'), $imageName);
+            $imagePath = '/uploads/care-categories/' . $imageName;
+        }
+
+        CareCategory::create([
+            'id' => $id,
+            'tab_label' => $request->tab_label,
+            'protocol_title' => $request->protocol_title,
+            'protocol_desc' => $request->protocol_desc,
+            'protocol_image' => $imagePath,
+            'services' => $this->extractCareItems($request),
+            'sort_order' => (int) $request->input('sort_order', 0),
+            'active' => $request->has('active'),
+        ]);
+
+        return redirect()->route('admin.care_categories')->with('success', 'Care category created successfully!');
+    }
+
+    public function editCareCategory($id)
+    {
+        $category = CareCategory::findOrFail($id);
+        return view('admin.care_category_form', compact('category'));
+    }
+
+    public function updateCareCategory(Request $request, $id)
+    {
+        $category = CareCategory::findOrFail($id);
+
+        $request->validate([
+            'tab_label' => 'required|string|max:255',
+            'protocol_title' => 'required|string|max:255',
+            'protocol_desc' => 'required|string',
+            'protocol_image' => 'nullable|string|max:500',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'sort_order' => 'nullable|integer',
+        ]);
+
+        $imagePath = $request->filled('protocol_image') ? $request->input('protocol_image') : $category->protocol_image;
+        if ($request->hasFile('image')) {
+            $imageName = time() . '_' . Str::slug($id) . '.' . $request->file('image')->guessExtension();
+            $request->file('image')->move(public_path('uploads/care-categories'), $imageName);
+            $imagePath = '/uploads/care-categories/' . $imageName;
+        }
+
+        $category->update([
+            'tab_label' => $request->tab_label,
+            'protocol_title' => $request->protocol_title,
+            'protocol_desc' => $request->protocol_desc,
+            'protocol_image' => $imagePath,
+            'services' => $this->extractCareItems($request),
+            'sort_order' => (int) $request->input('sort_order', 0),
+            'active' => $request->has('active'),
+        ]);
+
+        return redirect()->route('admin.care_categories')->with('success', 'Care category updated!');
+    }
+
+    public function deleteCareCategory($id)
+    {
+        $category = CareCategory::findOrFail($id);
+        $category->delete();
+        return redirect()->route('admin.care_categories')->with('success', 'Care category deleted.');
+    }
+
+    private function extractCareItems(Request $request): array
+    {
+        $titles = $request->input('item_titles', []);
+        $descs = $request->input('item_descs', []);
+        $serviceIds = $request->input('item_service_ids', []);
+
+        $items = [];
+        foreach ($titles as $idx => $title) {
+            $t = trim((string) $title);
+            $d = trim((string) ($descs[$idx] ?? ''));
+            $s = trim((string) ($serviceIds[$idx] ?? ''));
+            if ($t === '' && $d === '') {
+                continue;
+            }
+            $items[] = [
+                'title' => $t,
+                'desc' => $d,
+                'serviceId' => $s,
+            ];
+        }
+
+        return $items;
     }
 }

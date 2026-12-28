@@ -56,22 +56,6 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label" for="duration">Session Duration (Optional)</label>
-                <input type="text" name="duration" id="duration" class="form-control" placeholder="e.g. Personalized / Varies" value="{{ old('duration', $service ? $service->duration : '') }}">
-                @error('duration')
-                    <span style="color: red; font-size: 0.8rem; margin-top: 4px; display: block;">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="price_range">Estimated Price / Range</label>
-                <input type="text" name="price_range" id="price_range" class="form-control" placeholder="e.g. ₹1,800 - ₹3,500" value="{{ old('price_range', $service ? $service->price_range : '') }}" required>
-                @error('price_range')
-                    <span style="color: red; font-size: 0.8rem; margin-top: 4px; display: block;">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <div class="form-group">
                 <label class="form-label" for="description">Treatment Description</label>
                 <textarea name="description" id="description" class="form-control" placeholder="Provide a summary of the treatment and benefits..." required>{{ old('description', $service ? $service->description : '') }}</textarea>
                 @error('description')

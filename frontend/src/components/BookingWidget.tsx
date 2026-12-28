@@ -46,7 +46,6 @@ const CATEGORIES = CATEGORY_DEFINITIONS.map((cat) => ({
     .map((t) => ({
       id: t.id,
       name: t.name,
-      price: t.price_range || 'Price on Consultation',
       branch: t.branch
     }))
 }));
@@ -498,11 +497,6 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
                           <span style={{ fontSize: '0.92rem', fontWeight: isSelected ? '700' : '500', color: isSelected ? '#536B4C' : '#242923', display: 'block', lineHeight: 1.35 }}>
                             {s.name}
                           </span>
-                          {s.price && (
-                            <span style={{ fontSize: '0.78rem', color: isSelected ? '#536B4C' : '#889988', fontWeight: '600' }}>
-                              {s.price}
-                            </span>
-                          )}
                         </div>
                       </div>
                       {isSelected && <Check size={18} style={{ color: '#536B4C', flexShrink: 0, marginLeft: '8px' }} />}

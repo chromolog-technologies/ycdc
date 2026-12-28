@@ -10,6 +10,7 @@ use App\Models\BlogPost;
 use App\Models\Lead;
 use App\Models\SeoConfig;
 use App\Models\CaseStudy;
+use App\Models\CareCategory;
 use App\Notifications\NewLeadReceived;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
@@ -39,6 +40,13 @@ class ApiController extends Controller
     public function getCaseStudies()
     {
         return response()->json(CaseStudy::where('active', true)->get());
+    }
+
+    public function getCareCategories()
+    {
+        return response()->json(
+            CareCategory::where('active', true)->orderBy('sort_order')->orderBy('id')->get()
+        );
     }
 
     public function getSeo()

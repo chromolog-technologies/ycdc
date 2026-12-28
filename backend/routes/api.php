@@ -10,6 +10,7 @@ use App\Http\Controllers\GalleryCrudController;
 use App\Http\Controllers\LeadCrudController;
 use App\Http\Controllers\BlogCrudController;
 use App\Http\Controllers\CaseStudyCrudController;
+use App\Http\Controllers\CareCategoryCrudController;
 use App\Http\Controllers\SeoCrudController;
 use App\Http\Controllers\UserCrudController;
 
@@ -20,6 +21,7 @@ Route::get('/gallery', [ApiController::class, 'getGallery']);
 Route::get('/blog', [ApiController::class, 'getBlogs']);
 Route::get('/seo', [ApiController::class, 'getSeo']);
 Route::get('/case-studies', [ApiController::class, 'getCaseStudies']);
+Route::get('/care-categories', [ApiController::class, 'getCareCategories']);
 Route::post('/leads', [ApiController::class, 'createLead'])->middleware('throttle:10,1');
 
 // Public Testimonials
@@ -43,6 +45,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('admin/gallery', GalleryCrudController::class)->middlewareFor($writes, 'permission:manage-gallery');
     Route::apiResource('admin/blogs', BlogCrudController::class)->middlewareFor($writes, 'permission:manage-blogs');
     Route::apiResource('admin/case-studies', CaseStudyCrudController::class)->middlewareFor($writes, 'permission:manage-case-studies');
+    Route::apiResource('admin/care-categories', CareCategoryCrudController::class)->middlewareFor($writes, 'permission:manage-treatments');
     Route::apiResource('admin/seo', SeoCrudController::class)->only(['index', 'show', 'update'])->middlewareFor('update', 'permission:manage-seo');
     
     // Staff accounts (super admins only)

@@ -465,6 +465,9 @@
             <li class="{{ Route::is('admin.services*') ? 'active' : '' }}">
                 <a href="{{ route('admin.services') }}"><i>💆</i> Services</a>
             </li>
+            <li class="{{ Route::is('admin.care_categories*') ? 'active' : '' }}">
+                <a href="{{ route('admin.care_categories') }}"><i>🗂️</i> Care Categories</a>
+            </li>
             <li class="{{ Route::is('admin.case_studies*') ? 'active' : '' }}">
                 <a href="{{ route('admin.case_studies') }}"><i>✨</i> Before & After</a>
             </li>

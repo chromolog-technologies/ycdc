@@ -25,6 +25,10 @@ export const adminService = {
     const res = await api.get('/admin/services');
     return res.data;
   },
+  getCareCategories: async () => {
+    const res = await api.get('/admin/care-categories');
+    return res.data;
+  },
   getGallery: async () => {
     const res = await api.get('/admin/gallery');
     return res.data;
@@ -82,6 +86,20 @@ export const adminService = {
   },
   deleteService: async (id: string | number) => {
     const res = await api.delete(`/admin/services/${id}`);
+    return res.data;
+  },
+
+  submitCareCategory: async (id: string | null, data: any) => {
+    if (id) {
+      if (data instanceof FormData) {
+        return (await api.post(`/admin/care-categories/${id}`, data)).data;
+      }
+      return (await api.put(`/admin/care-categories/${id}`, data)).data;
+    }
+    return (await api.post('/admin/care-categories', data)).data;
+  },
+  deleteCareCategory: async (id: string | number) => {
+    const res = await api.delete(`/admin/care-categories/${id}`);
     return res.data;
   },
 
