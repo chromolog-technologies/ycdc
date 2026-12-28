@@ -370,7 +370,7 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const siteUrl = (env.VITE_SITE_URL || 'https://ycdc-navy.vercel.app').replace(/\/+$/, '')
+  const siteUrl = (env.VITE_SITE_URL || 'https://ycdc.in').replace(/\/+$/, '')
 
   return {
     plugins: [react(), siteMeta(siteUrl, env.VITE_GA_ID)],

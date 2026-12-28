@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Content-Signal: search=yes, ai-train=no
 
-Sitemap: https://ycdc.chromologtechnologies.com/sitemap.xml
+Sitemap: https://ycdc.in/sitemap.xml

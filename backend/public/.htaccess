@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Only reachable through the site root's rewrites, never by its folder path
+    RewriteCond %{THE_REQUEST} \s/+backend/public(/|\s|\?) [NC]
+    RewriteRule ^ - [F,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

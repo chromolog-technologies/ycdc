@@ -1,6 +1,5 @@
 # Hostinger (Apache/LiteSpeed): this repo is deployed whole by hPanel Git.
-# Works whether it is the document root itself or a subfolder of it (hPanel puts it
-# in public_html/ycdc/ycdc; public_html/ycdc/.htaccess then forwards into it).
+# For https://ycdc.in the repo root is the document root (public_html).
 #   /api/*, /up, /uploads/leads/*  -> Laravel (backend/public/index.php)
 #   /uploads/*                     -> files uploaded through the admin (backend/public/uploads)
 #   everything else                -> React site (frontend/dist; its own .htaccess does the SPA fallback)
@@ -24,6 +23,28 @@ RewriteCond %{THE_REQUEST} \s/+(ycdc/+)?(backend|frontend)(/|\s|\?) [NC]
 RewriteRule ^ - [F,L]
 RewriteCond %{REQUEST_URI} !/(index\.md)$ [NC]
 RewriteRule ^[^/]+\.(md|json|lock|xml\.dist|example)$ - [F,L]
+
+# One canonical host
+RewriteCond %{HTTP_HOST} ^www\.ycdc\.in$ [NC]
+RewriteRule ^(.*)$ https://ycdc.in/$1 [R=301,L]
+
+# Old WordPress pages -> closest page on this site (keeps Google rankings and bookmarks)
+RewriteRule ^skin-treatments/prp-gfc-theraphy/?$ /treatments?search=GFC [R=301,L]
+RewriteRule ^skin-treatments/hair-transplant/?$ /treatments?search=transplant [R=301,L]
+RewriteRule ^skin-treatments/hair-loss-treatment/?$ /treatments?search=hair [R=301,L]
+RewriteRule ^skin-treatments/pigmentation-treatment/?$ /treatments?search=pigmentation [R=301,L]
+RewriteRule ^skin-treatments/warts-removal-2/?$ /treatments?search=warts [R=301,L]
+RewriteRule ^skin-treatments/laser-hair-reduction/?$ /treatments?search=LHR [R=301,L]
+RewriteRule ^skin-treatments/(pimple-acne-scar-treatment|acne-treatment)/?$ /treatments?search=acne [R=301,L]
+RewriteRule ^skin-treatments/moles-skintag-removal/?$ /treatments?search=mole [R=301,L]
+RewriteRule ^skin-treatments/secretrf/?$ /treatments?search=secret [R=301,L]
+RewriteRule ^skin-treatments/(skin-lightening|dull-skin-treatment)/?$ /treatments?search=lightening [R=301,L]
+RewriteRule ^skin-treatments/hydrafacial/?$ /treatments?search=hydrafacial [R=301,L]
+RewriteRule ^skin-treatments/ycdc-skin-care-tips/?$ /blog? [R=301,L]
+RewriteRule ^hair-treatments?/?$ /treatments?search=hair [R=301,L]
+RewriteRule ^(skin-treatments(/.*)?|our-services-v-1/?)$ /treatments? [R=301,L]
+RewriteRule ^book-an-appointment/?$ /contact-us? [R=301,L]
+RewriteRule ^terms-condition/?$ /privacy-policy? [R=301,L]
 
 # Laravel API, health check and signed private lead attachments
 RewriteRule ^(api|up|uploads/leads)(/.*)?$ backend/public/index.php [L]

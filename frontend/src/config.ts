@@ -1,6 +1,6 @@
-// Backend API base, set per environment with VITE_API_URL (e.g. https://api.ycdc.in/api).
-// Falls back to the local Laravel dev server.
-export const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/+$/, '');
+// Backend API base. Production builds use /api on the same domain, dev uses the local Laravel server.
+// VITE_API_URL overrides both.
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8000/api' : '/api')).replace(/\/+$/, '');
 
 // Backend origin, for files it serves (uploads, signed lead attachments, legacy admin)
 export const BACKEND_URL = API_BASE_URL.replace(/\/api$/, '');

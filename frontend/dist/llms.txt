@@ -4,15 +4,15 @@
 
 ## Key Pages
 
-- [Home](https://ycdc.chromologtechnologies.com/): Overview of YCDC, structured clinical & aesthetic care categories, four stages of patient care, clinical governance, centres, and virtual diagnosis.
-- [About YCDC](https://ycdc.chromologtechnologies.com/about-us): Heritage since 1980, accreditations (NABH Trivandrum, ISO 9001:2015), and clinical philosophy.
-- [Treatments & Lasers](https://ycdc.chromologtechnologies.com/treatments): Full catalog of dermatic and cosmetic procedures across Bengaluru and Thiruvananthapuram branches.
-- [Specialist Doctors](https://ycdc.chromologtechnologies.com/our-team): Dermatologists, trichologists, and hair transplant surgeons led by Dr. K. Yogiraj.
-- [Before & After Results](https://ycdc.chromologtechnologies.com/before-after): Verified clinical case studies, Hair Restoration Archive, and Skin & Trichology Evidence.
-- [Facility Gallery](https://ycdc.chromologtechnologies.com/gallery): Clinic suites, laser rooms, and infrastructure photos and videos.
-- [Clinical Blog](https://ycdc.chromologtechnologies.com/blog): Evidence-based dermatology and hair care articles.
-- [Contact Us](https://ycdc.chromologtechnologies.com/contact-us): Branch addresses, phone numbers, hours, and enquiry form.
-- [Privacy Policy & Terms of Care](https://ycdc.chromologtechnologies.com/privacy-policy): Patient confidentiality, DPDP Act compliance, and terms of care.
+- [Home](https://ycdc.in/): Overview of YCDC, structured clinical & aesthetic care categories, four stages of patient care, clinical governance, centres, and virtual diagnosis.
+- [About YCDC](https://ycdc.in/about-us): Heritage since 1980, accreditations (NABH Trivandrum, ISO 9001:2015), and clinical philosophy.
+- [Treatments & Lasers](https://ycdc.in/treatments): Full catalog of dermatic and cosmetic procedures across Bengaluru and Thiruvananthapuram branches.
+- [Specialist Doctors](https://ycdc.in/our-team): Dermatologists, trichologists, and hair transplant surgeons led by Dr. K. Yogiraj.
+- [Before & After Results](https://ycdc.in/before-after): Verified clinical case studies, Hair Restoration Archive, and Skin & Trichology Evidence.
+- [Facility Gallery](https://ycdc.in/gallery): Clinic suites, laser rooms, and infrastructure photos and videos.
+- [Clinical Blog](https://ycdc.in/blog): Evidence-based dermatology and hair care articles.
+- [Contact Us](https://ycdc.in/contact-us): Branch addresses, phone numbers, hours, and enquiry form.
+- [Privacy Policy & Terms of Care](https://ycdc.in/privacy-policy): Patient confidentiality, DPDP Act compliance, and terms of care.
 
 ## Clinical Centres & Contact
 
@@ -22,9 +22,9 @@
 
 ## Machine-Readable Resources
 
-- [Sitemap](https://ycdc.chromologtechnologies.com/sitemap.xml): Complete XML sitemap of public pages.
-- [Markdown Homepage](https://ycdc.chromologtechnologies.com/index.md): Plain Markdown representation of the homepage.
-- [MCP Server Card](https://ycdc.chromologtechnologies.com/.well-known/mcp/server-card.json): SEP-1649 server metadata for agents.
-- [Public Treatments API](https://ycdc.chromologtechnologies.com/api/services): JSON list of active clinical and cosmetic procedures.
-- [Public Doctors API](https://ycdc.chromologtechnologies.com/api/doctors): JSON list of active medical specialists.
-- [Public Care Categories API](https://ycdc.chromologtechnologies.com/api/care-categories): JSON list of home page care categories.
+- [Sitemap](https://ycdc.in/sitemap.xml): Complete XML sitemap of public pages.
+- [Markdown Homepage](https://ycdc.in/index.md): Plain Markdown representation of the homepage.
+- [MCP Server Card](https://ycdc.in/.well-known/mcp/server-card.json): SEP-1649 server metadata for agents.
+- [Public Treatments API](https://ycdc.in/api/services): JSON list of active clinical and cosmetic procedures.
+- [Public Doctors API](https://ycdc.in/api/doctors): JSON list of active medical specialists.
+- [Public Care Categories API](https://ycdc.in/api/care-categories): JSON list of home page care categories.

@@ -152,12 +152,7 @@ Build the application:
 npm run build
 ```
 
-The generated files will be available in the `dist` folder and can be deployed to:
-
-- Netlify
-- Vercel
-- AWS
-- Shared Hosting
+The website and API are hosted together on Hostinger at https://ycdc.in. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ---
 

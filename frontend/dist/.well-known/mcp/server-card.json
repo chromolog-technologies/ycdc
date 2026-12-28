@@ -2,12 +2,12 @@
   "name": "ycdc-clinic-api",
   "version": "1.0.0",
   "description": "Public read-only clinical catalog, doctor directory, care categories, and appointment enquiry endpoints for Yogiraj Centre for Dermatology & Cosmetology (YCDC).",
-  "endpoint": "https://ycdc.chromologtechnologies.com/api",
+  "endpoint": "https://ycdc.in/api",
   "protocolVersion": "2025-03-26",
-  "documentation": "https://ycdc.chromologtechnologies.com/llms.txt",
+  "documentation": "https://ycdc.in/llms.txt",
   "provider": {
     "name": "Yogiraj Centre for Dermatology & Cosmetology (YCDC)",
-    "url": "https://ycdc.chromologtechnologies.com/",
+    "url": "https://ycdc.in/",
     "contactEmail": "info@ycdc.in"
   },
   "capabilities": {
@@ -17,37 +17,37 @@
   },
   "resources": [
     {
-      "uri": "https://ycdc.chromologtechnologies.com/api/services",
+      "uri": "https://ycdc.in/api/services",
       "name": "treatments",
       "mimeType": "application/json"
     },
     {
-      "uri": "https://ycdc.chromologtechnologies.com/api/doctors",
+      "uri": "https://ycdc.in/api/doctors",
       "name": "doctors",
       "mimeType": "application/json"
     },
     {
-      "uri": "https://ycdc.chromologtechnologies.com/api/care-categories",
+      "uri": "https://ycdc.in/api/care-categories",
       "name": "care_categories",
       "mimeType": "application/json"
     },
     {
-      "uri": "https://ycdc.chromologtechnologies.com/api/case-studies",
+      "uri": "https://ycdc.in/api/case-studies",
       "name": "case_studies",
       "mimeType": "application/json"
     },
     {
-      "uri": "https://ycdc.chromologtechnologies.com/api/result-archives",
+      "uri": "https://ycdc.in/api/result-archives",
       "name": "result_archives",
       "mimeType": "application/json"
     },
     {
-      "uri": "https://ycdc.chromologtechnologies.com/api/blog",
+      "uri": "https://ycdc.in/api/blog",
       "name": "blog_posts",
       "mimeType": "application/json"
     },
     {
-      "uri": "https://ycdc.chromologtechnologies.com/llms.txt",
+      "uri": "https://ycdc.in/llms.txt",
       "name": "llms_txt",
       "mimeType": "text/plain"
     }
