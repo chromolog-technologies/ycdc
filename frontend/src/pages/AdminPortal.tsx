@@ -707,14 +707,18 @@ export default function AdminPortal() {
 
   // Calculate Monthly Statistics for Charts
   const getDonutChartData = () => {
-    const apps = leads.filter(l => l.type === 'Appointment').length;
-    const consults = leads.filter(l => l.type === 'Online Consultation').length;
-    const contacts = leads.filter(l => l.type === 'Contact' && l.concern_type !== 'Careers / Job Application').length;
+    const whatsapp = leads.filter(l => l.source === 'WhatsApp' || l.type === 'WhatsApp Enquiry').length;
+    const calls = leads.filter(l => l.source === 'Phone Call' || l.type === 'Phone Call').length;
+    const apps = leads.filter(l => l.type === 'Appointment' && l.source !== 'WhatsApp' && l.source !== 'Phone Call').length;
+    const consults = leads.filter(l => l.type === 'Online Consultation' && l.source !== 'WhatsApp' && l.source !== 'Phone Call').length;
+    const contacts = leads.filter(l => l.type === 'Contact' && l.concern_type !== 'Careers / Job Application' && l.source !== 'WhatsApp' && l.source !== 'Phone Call').length;
     const careers = leads.filter(l => l.concern_type === 'Careers / Job Application').length;
-    const total = apps + consults + contacts + careers || 1;
+    const total = whatsapp + calls + apps + consults + contacts + careers || 1;
 
     return {
-      apps, consults, contacts, careers,
+      whatsapp, calls, apps, consults, contacts, careers,
+      whatsappPct: (whatsapp / total) * 100,
+      callsPct: (calls / total) * 100,
       appsPct: (apps / total) * 100,
       consultsPct: (consults / total) * 100,
       contactsPct: (contacts / total) * 100,
@@ -1257,28 +1261,30 @@ export default function AdminPortal() {
                         </div>
 
                         {/* KPI Cards Grid */}
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginBottom: '30px' }}>
-                          <div className="glass" style={{ padding: '20px', borderRadius: '8px', borderLeft: '4px solid var(--plum-800)' }}>
-                            <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--muted-charcoal)', textTransform: 'uppercase' }}>Total Leads Ingested</div>
-                            <h4 style={{ fontSize: '2rem', margin: '10px 0 0', fontWeight: 'bold', color: 'var(--plum-900)' }}>{leads.length}</h4>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '14px', marginBottom: '26px' }}>
+                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('All'); setCrmStatusFilter('All'); }} style={{ padding: '16px', borderRadius: '8px', borderLeft: '4px solid var(--plum-800)', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: 'var(--muted-charcoal)', textTransform: 'uppercase' }}>Total Leads</div>
+                            <h4 style={{ fontSize: '1.7rem', margin: '6px 0 0', fontWeight: 'bold', color: 'var(--plum-900)' }}>{crmSummary.total}</h4>
                           </div>
-                          <div className="glass" style={{ padding: '20px', borderRadius: '8px', borderLeft: '4px solid #10b981' }}>
-                            <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--muted-charcoal)', textTransform: 'uppercase' }}>Confirmed Appts</div>
-                            <h4 style={{ fontSize: '2rem', margin: '10px 0 0', fontWeight: 'bold', color: '#10b981' }}>
-                              {leads.filter(l => l.type === 'Appointment' && l.status === 'Confirmed').length}
-                            </h4>
+                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('Hot'); setCrmStatusFilter('All'); }} style={{ padding: '16px', borderRadius: '8px', borderLeft: '4px solid #dc2626', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#b91c1c', textTransform: 'uppercase' }}>Hot Leads</div>
+                            <h4 style={{ fontSize: '1.7rem', margin: '6px 0 0', fontWeight: 'bold', color: '#dc2626' }}>{crmSummary.hot}</h4>
                           </div>
-                          <div className="glass" style={{ padding: '20px', borderRadius: '8px', borderLeft: '4px solid #f59e0b' }}>
-                            <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--muted-charcoal)', textTransform: 'uppercase' }}>Pending Screenings</div>
-                            <h4 style={{ fontSize: '2rem', margin: '10px 0 0', fontWeight: 'bold', color: '#f59e0b' }}>
-                              {leads.filter(l => l.type === 'Online Consultation' && l.status === 'Pending').length}
-                            </h4>
+                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('Warm'); setCrmStatusFilter('All'); }} style={{ padding: '16px', borderRadius: '8px', borderLeft: '4px solid #d97706', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#b45309', textTransform: 'uppercase' }}>Warm Leads</div>
+                            <h4 style={{ fontSize: '1.7rem', margin: '6px 0 0', fontWeight: 'bold', color: '#d97706' }}>{crmSummary.warm}</h4>
                           </div>
-                          <div className="glass" style={{ padding: '20px', borderRadius: '8px', borderLeft: '4px solid #3b82f6' }}>
-                            <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: 'var(--muted-charcoal)', textTransform: 'uppercase' }}>Job Applications</div>
-                            <h4 style={{ fontSize: '2rem', margin: '10px 0 0', fontWeight: 'bold', color: '#3b82f6' }}>
-                              {leads.filter(l => l.concern_type === 'Careers / Job Application').length}
-                            </h4>
+                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('Cold'); setCrmStatusFilter('All'); }} style={{ padding: '16px', borderRadius: '8px', borderLeft: '4px solid #2563eb', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#1d4ed8', textTransform: 'uppercase' }}>Cold Leads</div>
+                            <h4 style={{ fontSize: '1.7rem', margin: '6px 0 0', fontWeight: 'bold', color: '#2563eb' }}>{crmSummary.cold}</h4>
+                          </div>
+                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('All'); setCrmStatusFilter('Appointment Given'); }} style={{ padding: '16px', borderRadius: '8px', borderLeft: '4px solid #16a34a', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#15803d', textTransform: 'uppercase' }}>Appt Given</div>
+                            <h4 style={{ fontSize: '1.7rem', margin: '6px 0 0', fontWeight: 'bold', color: '#16a34a' }}>{crmSummary.appointmentGiven}</h4>
+                          </div>
+                          <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); }} style={{ padding: '16px', borderRadius: '8px', borderLeft: '4px solid #7c3aed', cursor: 'pointer' }}>
+                            <div style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#6d28d9', textTransform: 'uppercase' }}>Follow-up Due</div>
+                            <h4 style={{ fontSize: '1.7rem', margin: '6px 0 0', fontWeight: 'bold', color: '#7c3aed' }}>{crmSummary.followUpDue}</h4>
                           </div>
                         </div>
 
@@ -1286,7 +1292,10 @@ export default function AdminPortal() {
                         <div className="glass" style={{ padding: '20px', borderRadius: '8px', marginBottom: '30px', border: '1px solid var(--silk-200)', backgroundColor: 'var(--silk-50)' }}>
                           <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: 'var(--plum-900)', marginBottom: '12px' }}>⚡ Operations Quick Actions</div>
                           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                            <button onClick={() => { resetAllForms(); setShowAppointmentModal(true); }} className="btn btn-primary" style={{ padding: '8px 16px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <button onClick={() => { resetAllForms(); setCurrentAppointment(null); setActiveTab('crm'); setShowAppointmentModal(true); }} className="btn btn-primary" style={{ padding: '8px 16px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <PlusCircle size={14} /> Add Lead (WhatsApp / Call)
+                            </button>
+                            <button onClick={() => { resetAllForms(); setShowAppointmentModal(true); }} className="btn btn-outline" style={{ padding: '8px 16px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
                               <PlusCircle size={14} /> Add Appointment
                             </button>
                             <button onClick={() => { resetAllForms(); setActiveTab('doctors'); setShowDocModal(true); }} className="btn btn-primary" style={{ padding: '8px 16px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -1312,14 +1321,24 @@ export default function AdminPortal() {
                               <svg width="150" height="150" viewBox="0 0 42 42" style={{ transform: 'rotate(-90deg)', flexShrink: 0 }}>
                                 <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--silk-200)" strokeWidth="4"></circle>
                                 <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--plum-800)" strokeWidth="4" strokeDasharray={`${donut.appsPct} ${100 - donut.appsPct}`} strokeDashoffset="0"></circle>
-                                <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#10b981" strokeWidth="4" strokeDasharray={`${donut.consultsPct} ${100 - donut.consultsPct}`} strokeDashoffset={-donut.appsPct}></circle>
-                                <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#f59e0b" strokeWidth="4" strokeDasharray={`${donut.contactsPct} ${100 - donut.contactsPct}`} strokeDashoffset={-(donut.appsPct + donut.consultsPct)}></circle>
-                                <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#3b82f6" strokeWidth="4" strokeDasharray={`${donut.careersPct} ${100 - donut.careersPct}`} strokeDashoffset={-(donut.appsPct + donut.consultsPct + donut.contactsPct)}></circle>
+                                <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#059669" strokeWidth="4" strokeDasharray={`${donut.whatsappPct} ${100 - donut.whatsappPct}`} strokeDashoffset={-donut.appsPct}></circle>
+                                <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#0284c7" strokeWidth="4" strokeDasharray={`${donut.callsPct} ${100 - donut.callsPct}`} strokeDashoffset={-(donut.appsPct + donut.whatsappPct)}></circle>
+                                <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#10b981" strokeWidth="4" strokeDasharray={`${donut.consultsPct} ${100 - donut.consultsPct}`} strokeDashoffset={-(donut.appsPct + donut.whatsappPct + donut.callsPct)}></circle>
+                                <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#f59e0b" strokeWidth="4" strokeDasharray={`${donut.contactsPct} ${100 - donut.contactsPct}`} strokeDashoffset={-(donut.appsPct + donut.whatsappPct + donut.callsPct + donut.consultsPct)}></circle>
+                                <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#3b82f6" strokeWidth="4" strokeDasharray={`${donut.careersPct} ${100 - donut.careersPct}`} strokeDashoffset={-(donut.appsPct + donut.whatsappPct + donut.callsPct + donut.consultsPct + donut.contactsPct)}></circle>
                               </svg>
-                              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.8rem', width: '100%' }}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.8rem', width: '100%' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                   <span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', backgroundColor: 'var(--plum-800)' }} />
-                                  <span style={{ color: 'var(--charcoal)' }}>Appointments ({donut.apps})</span>
+                                  <span style={{ color: 'var(--charcoal)' }}>Website Appts ({donut.apps})</span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                  <span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#059669' }} />
+                                  <span style={{ color: 'var(--charcoal)' }}>WhatsApp ({donut.whatsapp})</span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                  <span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#0284c7' }} />
+                                  <span style={{ color: 'var(--charcoal)' }}>Phone Calls ({donut.calls})</span>
                                 </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                   <span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#10b981' }} />
@@ -1369,6 +1388,77 @@ export default function AdminPortal() {
                               </div>
                             </div>
                           </div>
+                        </div>
+
+                        {/* Recent Leads Preview Table */}
+                        <div className="glass" style={{ padding: '24px', borderRadius: '12px', border: '1px solid var(--silk-200)', marginBottom: '30px' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
+                            <div>
+                              <span style={{ fontSize: '1rem', fontWeight: 'bold', color: 'var(--plum-900)' }}>Recent Leads &amp; Follow-ups</span>
+                              <p style={{ fontSize: '0.78rem', color: 'var(--muted-charcoal)', margin: '2px 0 0' }}>Latest enquiries across Website, WhatsApp &amp; Phone Calls</p>
+                            </div>
+                            <button onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); }} className="btn btn-outline" style={{ padding: '6px 12px', fontSize: '0.78rem' }}>
+                              Open Full CRM
+                            </button>
+                          </div>
+                          {leads.length === 0 ? (
+                            <p style={{ color: 'var(--muted-charcoal)', fontSize: '0.88rem', textAlign: 'center', padding: '16px 0' }}>No leads recorded yet.</p>
+                          ) : (
+                            <div style={{ overflowX: 'auto' }}>
+                              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.84rem' }}>
+                                <thead>
+                                  <tr style={{ borderBottom: '2px solid var(--silk-200)', color: 'var(--plum-900)' }}>
+                                    <th style={{ padding: '8px' }}>Patient</th>
+                                    <th style={{ padding: '8px' }}>Source</th>
+                                    <th style={{ padding: '8px' }}>Temp</th>
+                                    <th style={{ padding: '8px' }}>Status</th>
+                                    <th style={{ padding: '8px' }}>Follow-up / Remarks</th>
+                                    <th style={{ padding: '8px', textAlign: 'right' }}>Action</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {leads.slice(0, 6).map((l) => (
+                                    <tr key={l.id} style={{ borderBottom: '1px solid var(--silk-200)' }}>
+                                      <td style={{ padding: '10px 8px' }}>
+                                        <div style={{ fontWeight: 'bold', color: 'var(--plum-900)' }}>{l.patient_name}</div>
+                                        <div style={{ fontSize: '0.75rem', color: 'var(--muted-charcoal)' }}>{l.patient_phone}</div>
+                                      </td>
+                                      <td style={{ padding: '10px 8px' }}>
+                                        <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: '30px', backgroundColor: 'var(--silk-200)', color: 'var(--charcoal)', fontWeight: '600' }}>
+                                          {l.source || 'Website'}
+                                        </span>
+                                      </td>
+                                      <td style={{ padding: '10px 8px' }}>
+                                        <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: '30px', fontWeight: 'bold', ...getTempBadgeStyle(l.temperature) }}>
+                                          {l.temperature || 'Warm'}
+                                        </span>
+                                      </td>
+                                      <td style={{ padding: '10px 8px' }}>
+                                        <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: '30px', fontWeight: 'bold', ...getStatusBadgeStyle(l.status) }}>
+                                          {l.status}
+                                        </span>
+                                      </td>
+                                      <td style={{ padding: '10px 8px', maxWidth: '200px' }}>
+                                        {l.follow_up_date && <div style={{ fontSize: '0.72rem', fontWeight: '600', color: '#6d28d9' }}>Due: {l.follow_up_date}</div>}
+                                        <div style={{ fontSize: '0.76rem', color: 'var(--muted-charcoal)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                          {l.notes || l.service_requested || '—'}
+                                        </div>
+                                      </td>
+                                      <td style={{ padding: '10px 8px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                                        <button
+                                          onClick={() => { resetAllForms(); setActiveTab('crm'); setSubCrmTab('all'); selectLeadForCrm(l); }}
+                                          className="btn btn-outline"
+                                          style={{ padding: '4px 10px', fontSize: '0.74rem' }}
+                                        >
+                                          Manage
+                                        </button>
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          )}
                         </div>
 
                         {/* Calendar */}

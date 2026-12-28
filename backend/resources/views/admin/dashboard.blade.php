@@ -84,6 +84,38 @@
         </div>
     </div>
 
+    <!-- Lead CRM Pipeline Preview -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 30px;">
+        <a href="{{ route('admin.leads', ['temperature' => 'Hot']) }}" class="card" style="margin-bottom: 0; padding: 16px; text-decoration: none; border-left: 4px solid #dc2626;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: bold; color: #b91c1c;">Hot Leads</span>
+            <h3 style="font-size: 1.6rem; color: #dc2626; margin-top: 4px;">{{ $stats['leads_hot'] }}</h3>
+        </a>
+        <a href="{{ route('admin.leads', ['temperature' => 'Warm']) }}" class="card" style="margin-bottom: 0; padding: 16px; text-decoration: none; border-left: 4px solid #d97706;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: bold; color: #b45309;">Warm Leads</span>
+            <h3 style="font-size: 1.6rem; color: #d97706; margin-top: 4px;">{{ $stats['leads_warm'] }}</h3>
+        </a>
+        <a href="{{ route('admin.leads', ['temperature' => 'Cold']) }}" class="card" style="margin-bottom: 0; padding: 16px; text-decoration: none; border-left: 4px solid #2563eb;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: bold; color: #1d4ed8;">Cold Leads</span>
+            <h3 style="font-size: 1.6rem; color: #2563eb; margin-top: 4px;">{{ $stats['leads_cold'] }}</h3>
+        </a>
+        <a href="{{ route('admin.leads', ['status' => 'Appointment Given']) }}" class="card" style="margin-bottom: 0; padding: 16px; text-decoration: none; border-left: 4px solid #16a34a;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: bold; color: #15803d;">Appointment Given</span>
+            <h3 style="font-size: 1.6rem; color: #16a34a; margin-top: 4px;">{{ $stats['leads_appointment_given'] }}</h3>
+        </a>
+        <a href="{{ route('admin.leads', ['follow_up' => 'due']) }}" class="card" style="margin-bottom: 0; padding: 16px; text-decoration: none; border-left: 4px solid #7c3aed;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: bold; color: #6d28d9;">Follow-up Due</span>
+            <h3 style="font-size: 1.6rem; color: #7c3aed; margin-top: 4px;">{{ $stats['leads_follow_up_due'] }}</h3>
+        </a>
+        <a href="{{ route('admin.leads', ['source' => 'WhatsApp']) }}" class="card" style="margin-bottom: 0; padding: 16px; text-decoration: none; border-left: 4px solid #059669;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: bold; color: #047857;">WhatsApp</span>
+            <h3 style="font-size: 1.6rem; color: #059669; margin-top: 4px;">{{ $stats['leads_whatsapp'] }}</h3>
+        </a>
+        <a href="{{ route('admin.leads', ['source' => 'Phone Call']) }}" class="card" style="margin-bottom: 0; padding: 16px; text-decoration: none; border-left: 4px solid #0284c7;">
+            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: bold; color: #0369a1;">Phone Calls</span>
+            <h3 style="font-size: 1.6rem; color: #0284c7; margin-top: 4px;">{{ $stats['leads_calls'] }}</h3>
+        </a>
+    </div>
+
     <!-- Quick Navigation Panel -->
     <div class="card" style="padding: 24px; margin-bottom: 40px; background-color: var(--plum-900); background: linear-gradient(135deg, var(--plum-900) 0%, var(--plum-800) 100%); border: none; color: white;">
         <div style="max-width: 650px;">
@@ -93,7 +125,8 @@
                 Use the sidebar or the quick links below to manage active medical staff, chemical resurfacing and laser services, case studies, patient testimonials, gallery portfolios, clinical publications, or to process patient inquiries.
             </p>
             <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                <a href="{{ route('admin.leads') }}" class="btn btn-gold">Manage Leads CRM</a>
+                <a href="{{ route('admin.leads.create') }}" class="btn btn-gold">+ Add Lead (WhatsApp / Call)</a>
+                <a href="{{ route('admin.leads') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Manage Leads CRM</a>
                 <a href="{{ route('admin.doctors.create') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Add Doctor</a>
                 <a href="{{ route('admin.services.create') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Add Service</a>
                 <a href="{{ route('admin.care_categories') }}" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.25);">Care Categories</a>
@@ -118,41 +151,59 @@
                 <table class="table">
                     <thead>
                         <tr>
-                            <th>Received At</th>
+                            <th>Received</th>
                             <th>Patient Details</th>
-                            <th>Type</th>
-                            <th>Requested Service / Concern</th>
+                            <th>Source / Type</th>
+                            <th>Temp</th>
                             <th>Status</th>
-                            <th>Action</th>
+                            <th>Follow-up / Remarks</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($recentLeads as $lead)
+                            @php
+                                $temp = $lead->temperature ?? 'Warm';
+                                $tempStyle = $temp === 'Hot'
+                                    ? 'background:#fee2e2;color:#b91c1c;'
+                                    : ($temp === 'Cold' ? 'background:#dbeafe;color:#1d4ed8;' : 'background:#fef3c7;color:#b45309;');
+                                $waDigits = preg_replace('/\D+/', '', $lead->patient_phone);
+                                if (strlen($waDigits) === 10) $waDigits = '91' . $waDigits;
+                            @endphp
                             <tr>
-                                <td>
+                                <td style="white-space: nowrap;">
                                     <div style="font-weight: 500;">{{ $lead->created_at->format('M d, Y') }}</div>
-                                    <div style="font-size: 0.75rem; color: var(--muted-charcoal);">{{ $lead->created_at->format('h:i A') }}</div>
+                                    <div style="font-size: 0.72rem; color: var(--muted-charcoal);">{{ $lead->created_at->format('h:i A') }}</div>
                                 </td>
                                 <td>
                                     <div style="font-weight: 600; color: var(--plum-900);">{{ $lead->patient_name }}</div>
-                                    <div style="font-size: 0.8rem; color: var(--muted-charcoal);">+91 {{ $lead->patient_phone }}</div>
-                                </td>
-                                <td>
-                                    <span class="badge" style="background-color: var(--silk-200); color: var(--charcoal);">{{ $lead->type }}</span>
-                                </td>
-                                <td>
-                                    @if($lead->type === 'Appointment')
-                                        <div style="font-weight: 500; color: var(--plum-800);">{{ $lead->service_requested }}</div>
-                                        <div style="font-size: 0.75rem; color: var(--gold-600);">{{ $lead->doctor_requested }}</div>
-                                    @else
-                                        <div style="font-weight: 500; color: var(--gold-600);">{{ $lead->concern_type }}</div>
+                                    <div style="font-size: 0.8rem; color: var(--muted-charcoal);">{{ $lead->patient_phone }}</div>
+                                    @if($lead->service_requested || $lead->concern_type)
+                                        <div style="font-size: 0.75rem; color: var(--gold-600);">{{ $lead->service_requested ?: $lead->concern_type }}</div>
                                     @endif
                                 </td>
                                 <td>
-                                    <span class="badge badge-{{ strtolower($lead->status) }}">{{ $lead->status }}</span>
+                                    <span class="badge" style="background-color: var(--silk-200); color: var(--charcoal);">{{ $lead->source ?? 'Website' }}</span>
+                                    <div style="font-size: 0.72rem; color: var(--muted-charcoal); margin-top: 3px;">{{ $lead->type }}</div>
                                 </td>
                                 <td>
-                                    <a href="{{ route('admin.leads.view', $lead->id) }}" class="btn btn-outline btn-sm">Open CRM</a>
+                                    <span class="badge" style="{{ $tempStyle }}">{{ $temp }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge" style="background-color: #f3f4f6; color: #374151;">{{ $lead->status }}</span>
+                                </td>
+                                <td style="max-width: 210px;">
+                                    @if($lead->follow_up_date)
+                                        <div style="font-size: 0.74rem; font-weight: 600; color: #6d28d9; margin-bottom: 2px;">Follow-up: {{ $lead->follow_up_date->format('M d, Y') }}</div>
+                                    @endif
+                                    <div style="font-size: 0.78rem; color: var(--muted-charcoal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $lead->notes ?: '—' }}</div>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 6px; flex-wrap: nowrap;">
+                                        <a href="{{ route('admin.leads.view', $lead->id) }}" class="btn btn-outline btn-sm">CRM</a>
+                                        <a href="tel:{{ $lead->patient_phone }}" class="btn btn-outline btn-sm" title="Call">📞</a>
+                                        <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" title="WhatsApp">💬</a>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

@@ -68,6 +68,20 @@ class AdminController extends Controller
         $stats = [
             'leads_total' => Lead::count(),
             'leads_pending' => Lead::where('status', 'Pending')->count(),
+            'leads_hot' => Lead::where('temperature', 'Hot')->count(),
+            'leads_warm' => Lead::where('temperature', 'Warm')->count(),
+            'leads_cold' => Lead::where('temperature', 'Cold')->count(),
+            'leads_appointment_given' => Lead::where('status', 'Appointment Given')->count(),
+            'leads_follow_up_due' => Lead::whereNotNull('follow_up_date')
+                ->whereDate('follow_up_date', '<=', now()->toDateString())
+                ->whereNotIn('status', ['Converted', 'Not Interested', 'Closed'])
+                ->count(),
+            'leads_whatsapp' => Lead::where(function ($q) {
+                $q->where('source', 'WhatsApp')->orWhere('type', 'WhatsApp Enquiry');
+            })->count(),
+            'leads_calls' => Lead::where(function ($q) {
+                $q->where('source', 'Phone Call')->orWhere('type', 'Phone Call');
+            })->count(),
             'doctors' => Doctor::count(),
             'services' => Service::count(),
             'care_categories' => CareCategory::count(),
@@ -78,7 +92,7 @@ class AdminController extends Controller
             'testimonials' => Testimonial::count(),
         ];
 
-        $recentLeads = Lead::orderBy('created_at', 'desc')->take(5)->get();
+        $recentLeads = Lead::orderBy('created_at', 'desc')->take(8)->get();
 
         return view('admin.dashboard', compact('stats', 'recentLeads'));
     }
