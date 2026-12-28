@@ -5,6 +5,9 @@ import './index.css'
 import App from './App.tsx'
 import { AppProvider } from './contexts'
 import { store } from './store/store'
+import { registerWebMcpTools } from './utils/webmcp'
+
+registerWebMcpTools()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

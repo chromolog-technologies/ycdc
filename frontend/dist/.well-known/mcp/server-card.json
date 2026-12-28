@@ -1,0 +1,55 @@
+{
+  "name": "ycdc-clinic-api",
+  "version": "1.0.0",
+  "description": "Public read-only clinical catalog, doctor directory, care categories, and appointment enquiry endpoints for Yogiraj Centre for Dermatology & Cosmetology (YCDC).",
+  "endpoint": "https://ycdc.chromologtechnologies.com/api",
+  "protocolVersion": "2025-03-26",
+  "documentation": "https://ycdc.chromologtechnologies.com/llms.txt",
+  "provider": {
+    "name": "Yogiraj Centre for Dermatology & Cosmetology (YCDC)",
+    "url": "https://ycdc.chromologtechnologies.com/",
+    "contactEmail": "info@ycdc.in"
+  },
+  "capabilities": {
+    "tools": true,
+    "resources": true,
+    "prompts": false
+  },
+  "resources": [
+    {
+      "uri": "https://ycdc.chromologtechnologies.com/api/services",
+      "name": "treatments",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "https://ycdc.chromologtechnologies.com/api/doctors",
+      "name": "doctors",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "https://ycdc.chromologtechnologies.com/api/care-categories",
+      "name": "care_categories",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "https://ycdc.chromologtechnologies.com/api/case-studies",
+      "name": "case_studies",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "https://ycdc.chromologtechnologies.com/api/result-archives",
+      "name": "result_archives",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "https://ycdc.chromologtechnologies.com/api/blog",
+      "name": "blog_posts",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "https://ycdc.chromologtechnologies.com/llms.txt",
+      "name": "llms_txt",
+      "mimeType": "text/plain"
+    }
+  ]
+}

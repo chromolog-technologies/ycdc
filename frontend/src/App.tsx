@@ -814,12 +814,12 @@ function AppContent() {
                 <div>
                   <h5 className="footer-col-title">Primary Destinations</h5>
                   <div className="footer-col-list">
-                    <button onClick={() => navigateToPage('home')}>Home</button>
-                    <button onClick={() => navigateToPage('treatments')}>Treatments</button>
-                    <button onClick={() => navigateToPage('team')}>Specialists</button>
-                    <button onClick={() => navigateToPage('before-after')}>Clinical Results</button>
-                    <button onClick={() => navigateToPage('about')}>About YCDC</button>
-                    <button onClick={() => navigateToPage('contact')}>Contact Us</button>
+                    <a href="/" onClick={(e) => { e.preventDefault(); navigateToPage('home'); }}>Home</a>
+                    <a href="/treatments" onClick={(e) => { e.preventDefault(); navigateToPage('treatments'); }}>Treatments</a>
+                    <a href="/our-team" onClick={(e) => { e.preventDefault(); navigateToPage('team'); }}>Specialists</a>
+                    <a href="/before-after" onClick={(e) => { e.preventDefault(); navigateToPage('before-after'); }}>Clinical Results</a>
+                    <a href="/about-us" onClick={(e) => { e.preventDefault(); navigateToPage('about'); }}>About YCDC</a>
+                    <a href="/contact-us" onClick={(e) => { e.preventDefault(); navigateToPage('contact'); }}>Contact Us</a>
                   </div>
                 </div>
 
@@ -827,10 +827,10 @@ function AppContent() {
                 <div>
                   <h5 className="footer-col-title">Operating Centres</h5>
                   <div className="footer-col-list">
-                    <button onClick={() => navigateToPage('contact')}>Pattom, Thiruvananthapuram</button>
-                    <button onClick={() => navigateToPage('contact')}>Whitefield, Bengaluru</button>
-                    <button onClick={() => navigateToPage('gallery')}>Facility Gallery</button>
-                    <button onClick={() => navigateToPage('blog')}>Clinical Blog</button>
+                    <a href="/contact-us" onClick={(e) => { e.preventDefault(); navigateToPage('contact'); }}>Pattom, Thiruvananthapuram</a>
+                    <a href="/contact-us" onClick={(e) => { e.preventDefault(); navigateToPage('contact'); }}>Whitefield, Bengaluru</a>
+                    <a href="/gallery" onClick={(e) => { e.preventDefault(); navigateToPage('gallery'); }}>Facility Gallery</a>
+                    <a href="/blog" onClick={(e) => { e.preventDefault(); navigateToPage('blog'); }}>Clinical Blog</a>
                     <button onClick={() => {
                       if (currentPage !== 'home') {
                         navigateToPage('home');
@@ -880,9 +880,9 @@ function AppContent() {
                 </div>
 
                 <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                  <button onClick={() => navigateToPage('privacy')} className="footer-link-btn" style={{ color: 'rgba(255, 255, 255, 0.75)' }}>Privacy Policy</button>
+                  <a href="/privacy-policy" onClick={(e) => { e.preventDefault(); navigateToPage('privacy'); }} className="footer-link-btn" style={{ color: 'rgba(255, 255, 255, 0.75)', textDecoration: 'none' }}>Privacy Policy</a>
                   <span>|</span>
-                  <button onClick={() => navigateToPage('privacy')} className="footer-link-btn" style={{ color: 'rgba(255, 255, 255, 0.75)' }}>Terms of Care</button>
+                  <a href="/privacy-policy" onClick={(e) => { e.preventDefault(); navigateToPage('privacy'); }} className="footer-link-btn" style={{ color: 'rgba(255, 255, 255, 0.75)', textDecoration: 'none' }}>Terms of Care</a>
                 </div>
               </div>
             </div>

@@ -1,6 +1,46 @@
+ErrorDocument 404 /404.html
+
+<IfModule mod_mime.c>
+  AddType text/markdown .md
+  AddType text/plain .txt
+  AddType application/json .json
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set Content-Signal "search=yes, ai-train=no"
+  <FilesMatch "^(index\.html)?$">
+    Header append Vary "Accept"
+    Header add Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+    Header add Link "</index.md>; rel=\"alternate\"; type=\"text/markdown\""
+    Header add Link "</sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+  </FilesMatch>
+  <Files "index.md">
+    Header set Content-Type "text/markdown; charset=utf-8"
+    Header append Vary "Accept"
+  </Files>
+  <Files "llms.txt">
+    Header set Content-Type "text/plain; charset=utf-8"
+  </Files>
+  <Files "server-card.json">
+    Header set Content-Type "application/json; charset=utf-8"
+  </Files>
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^(.*)$ index.html [L,QSA]
+
+  # Serve Markdown representation of the homepage when an agent asks for Accept: text/markdown
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteRule ^(index\.html)?$ index.md [L,T=text/markdown]
+
+  # Serve real files and directories directly (assets, robots.txt, sitemap.xml, llms.txt, index.md, .well-known/*)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Rewrite only known SPA routes to index.html so missing URLs return a real HTTP 404
+  RewriteRule ^(about-us|our-team|before-after|treatments|gallery|blog|contact-us|privacy-policy|admin(/.*)?)/?$ index.html [L,QSA]
+
+  # Return a real HTTP 404 for unknown paths (ErrorDocument 404 renders 404.html)
+  RewriteRule ^ - [R=404,L]
 </IfModule>
