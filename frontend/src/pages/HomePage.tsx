@@ -692,12 +692,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <span className="heritage-badge-sparkle">✦</span>
                     <span>EST. 1980 &bull; FLAGSHIP SUITE</span>
                   </div>
-
-                  {/* Frosted Glass Caption Pill (Bottom) */}
-                  <div className="heritage-caption-pill">
-                    <span className="heritage-status-pulse" />
-                    <span>Pattom &amp; Whitefield Clinical Centres</span>
-                  </div>
                 </div>
               </div>
             </div>
