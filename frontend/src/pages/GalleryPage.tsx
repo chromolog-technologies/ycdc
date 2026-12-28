@@ -530,7 +530,7 @@ export default function GalleryPage() {
               <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0, overflow: 'hidden', borderRadius: '12px', boxShadow: '0 12px 30px rgba(0,0,0,0.5)' }}>
                 {(() => {
                   const url = activeMedia.video_path || '';
-                  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+                  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
                   const match = url.match(regExp);
                   const youtubeId = (match && match[2].length === 11) ? match[2] : null;
 

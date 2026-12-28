@@ -2946,7 +2946,7 @@ export default function AdminPortal() {
                     const timePart = appt.preferred_time === 'Flexible' || !appt.preferred_time ? '09:00 AM' : appt.preferred_time;
                     notifTime = `${formattedDate} at ${timePart} (24 hours prior)`;
                   }
-                } catch (e) {
+                } catch {
                   notifTime = 'Pending Confirmation';
                 }
 
