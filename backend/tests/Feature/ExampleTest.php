@@ -2,19 +2,17 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
-    public function test_root_redirects_to_admin_login(): void
+    public function test_root_returns_api_status(): void
     {
-        $response = $this->get('/');
-
-        // The root URL sends visitors to the admin login
-        $response->assertRedirect('/admin/login');
+        $this->getJson('/')
+            ->assertOk()
+            ->assertJson([
+                'service' => 'YCDC API',
+                'status' => 'ok',
+            ]);
     }
 }

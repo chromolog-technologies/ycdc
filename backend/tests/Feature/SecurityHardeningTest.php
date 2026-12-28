@@ -118,66 +118,9 @@ class SecurityHardeningTest extends TestCase
         $this->postJson('/api/login', ['email' => 'admin@ycdc.com', 'password' => 'password'])->assertStatus(401);
     }
 
-    public function test_blade_admin_is_super_admin_only_and_deletes_need_post(): void
+    public function test_legacy_blade_admin_routes_are_removed(): void
     {
-        $receptionist = User::where('email', 'bangalore.rec@ycdc.com')->first();
-        $receptionist->update(['password' => bcrypt('secret-pass')]);
-
-        $this->post('/admin/login', ['email' => $receptionist->email, 'password' => 'secret-pass'])
-            ->assertSessionHasErrors('email');
-
-        $super = User::where('email', 'admin@ycdc.com')->first();
-        $super->update(['password' => bcrypt('secret-pass')]);
-
-        $this->post('/admin/login', ['email' => $super->email, 'password' => 'secret-pass'])
-            ->assertRedirect(route('admin.dashboard'));
-
-        $this->get('/admin/doctors/1/delete')->assertNotFound();
-        $this->get('/admin/logout')->assertStatus(405);
-
-        // Edited views still render, with POST delete forms and the signed photo link
-        Storage::fake('local');
-        Storage::disk('local')->put(Lead::PHOTO_DIR . '/x.png', base64_decode(self::PNG));
-        $lead = Lead::create($this->leadPayload(['photo_attached' => 'x.png']));
-
-        $this->get('/admin/leads')->assertOk()->assertSee('name="_method" value="DELETE"', false)->assertDontSee('/delete"', false);
-        $this->get('/admin/leads/' . $lead->id)->assertOk()->assertSee('/uploads/leads/x.png?expires=', false);
-
-        $this->delete('/admin/leads/' . $lead->id)->assertRedirect(route('admin.leads'));
-        $this->assertDatabaseCount('leads', 0);
-
-        $this->post('/admin/logout')->assertRedirect(route('admin.login'));
-        $this->get('/admin/dashboard')->assertRedirect(route('admin.login'));
-    }
-
-    public function test_blade_admin_renders_case_studies_testimonials_and_users(): void
-    {
-        $super = User::where('email', 'admin@ycdc.com')->first();
-        $super->update(['password' => bcrypt('secret-pass')]);
-
-        $this->post('/admin/login', ['email' => $super->email, 'password' => 'secret-pass'])
-            ->assertRedirect(route('admin.dashboard'));
-
-        // Dashboard overview renders stats
-        $this->get('/admin/dashboard')
-            ->assertOk()
-            ->assertSee('Before / After')
-            ->assertSee('Testimonials');
-
-        // Case Studies
-        $this->get('/admin/case-studies')->assertOk();
-        $this->get('/admin/case-studies/create')->assertOk();
-
-        // Testimonials
-        $this->get('/admin/testimonials')->assertOk();
-        $this->get('/admin/testimonials/create')->assertOk();
-
-        // Users
-        $this->get('/admin/users')->assertOk();
-        $this->get('/admin/users/create')->assertOk();
-
-        // Services
-        $this->get('/admin/services')->assertOk();
-        $this->get('/admin/services/create')->assertOk();
+        $this->get('/admin/login')->assertNotFound();
+        $this->get('/admin/dashboard')->assertNotFound();
     }
 }

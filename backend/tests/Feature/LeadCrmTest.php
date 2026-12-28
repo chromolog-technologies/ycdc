@@ -70,41 +70,4 @@ class LeadCrmTest extends TestCase
         Sanctum::actingAs(User::where('email', 'bangalore.rec@ycdc.com')->first());
         $this->putJson("/api/admin/leads/{$waId}/crm", ['temperature' => 'Cold'])->assertForbidden();
     }
-
-    public function test_blade_admin_can_add_and_update_manual_lead(): void
-    {
-        $super = User::where('email', 'admin@ycdc.com')->first();
-
-        $this->withSession([
-            'admin_logged_in' => true,
-            'admin_user_id' => $super->id,
-            'admin_name' => $super->name,
-        ])->get('/admin/leads/create')->assertOk();
-
-        $this->withSession([
-            'admin_logged_in' => true,
-            'admin_user_id' => $super->id,
-            'admin_name' => $super->name,
-        ])->post('/admin/leads/create', [
-            'patient_name' => 'Meera Walkin',
-            'patient_phone' => '9988776655',
-            'branch' => 'Whitefield, Bangalore',
-            'type' => 'WhatsApp Enquiry',
-            'source' => 'WhatsApp',
-            'temperature' => 'Hot',
-            'status' => 'Appointment Given',
-            'notes' => 'Slot confirmed via WhatsApp.',
-        ])->assertRedirect();
-
-        $lead = Lead::where('patient_name', 'Meera Walkin')->firstOrFail();
-        $this->assertSame('WhatsApp', $lead->source);
-        $this->assertSame('Hot', $lead->temperature);
-        $this->assertSame('Appointment Given', $lead->status);
-
-        $this->withSession([
-            'admin_logged_in' => true,
-            'admin_user_id' => $super->id,
-            'admin_name' => $super->name,
-        ])->get('/admin/leads')->assertOk()->assertSee('Meera Walkin')->assertSee('WhatsApp');
-    }
 }
