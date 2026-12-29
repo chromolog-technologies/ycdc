@@ -13,7 +13,7 @@ const appContextValue: AppContextValue = {
       id: 'trivandrum',
       name: 'Pattom, Trivandrum',
       city: 'Trivandrum',
-      address: 'Marappalam Road, Opp. IndusInd Bank, Pattom, Thiruvananthapuram - 695004',
+      address: 'Opp. Vydyuthi Bhavan, Pattom, Thiruvananthapuram, Kerala - 695004',
       mapUrl: 'https://www.google.com/maps/search/?api=1&query=Yogiraj+Centre+for+Dermatology+Cosmetology+Pattom+Thiruvananthapuram'
     },
     {

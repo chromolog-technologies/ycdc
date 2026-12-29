@@ -27,7 +27,7 @@ import { MOCK_SERVICES } from '../data/treatmentsData';
 import { useAppContext } from '../contexts/AppContext';
 
 const BRANCHES = [
-  { id: 'trivandrum', name: 'Pattom, Trivandrum', address: 'Marappalam Road, Opp. IndusInd Bank, Pattom' },
+  { id: 'trivandrum', name: 'Pattom, Trivandrum', address: 'Opp. Vydyuthi Bhavan, Pattom' },
   { id: 'bangalore', name: 'Whitefield, Bangalore', address: '4th Floor, Premium Square, Whitefield Main Road' }
 ];
 

@@ -12,8 +12,9 @@
 ## Clinical Centres
 
 ### Pattom, Thiruvananthapuram (NABH Accredited & ISO 9001:2015)
-- Address: Marappalam Road, Opposite IndusInd Bank, Pattom, Thiruvananthapuram, Kerala 695004
-- Phone: [+91 471 310 0707](tel:+914713100707)
+- Address: Opp. Vydyuthi Bhavan, Pattom, Thiruvananthapuram, Kerala 695004
+- Phone: 0471 2554545 / 2444315 / 4248545 / 4252545
+- Email: [ycdcmail@yahoo.com](mailto:ycdcmail@yahoo.com)
 - Hours: Mon–Sat 9:00 AM–7:00 PM, Sunday 9:00 AM–2:00 PM
 
 ### Whitefield, Bengaluru

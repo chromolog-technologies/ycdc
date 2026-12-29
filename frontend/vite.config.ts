@@ -45,7 +45,7 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
         contactPoint: [
           {
             '@type': 'ContactPoint',
-            telephone: '+91-471-310-0707',
+            telephone: '+91-471-2554545',
             contactType: 'customer service',
             areaServed: 'IN',
             availableLanguage: ['English', 'Malayalam'],
@@ -62,11 +62,11 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
           {
             '@type': 'MedicalClinic',
             name: 'YCDC — Pattom, Thiruvananthapuram',
-            telephone: '+91-471-310-0707',
-            email: 'trivandrum@ycdcdermatology.com',
+            telephone: '+91-471-2554545',
+            email: 'ycdcmail@yahoo.com',
             address: {
               '@type': 'PostalAddress',
-              streetAddress: 'Marappalam Road, Opposite IndusInd Bank, Pattom',
+              streetAddress: 'Opp. Vydyuthi Bhavan, Pattom',
               addressLocality: 'Thiruvananthapuram',
               addressRegion: 'Kerala',
               postalCode: '695004',
@@ -180,7 +180,7 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
 
 ## Clinical Centres & Contact
 
-- **Pattom, Thiruvananthapuram (NABH Accredited):** Marappalam Road, Opposite IndusInd Bank, Pattom, Thiruvananthapuram, Kerala 695004 — Tel: +91 471 310 0707 — Mon–Sat 9:00 AM–7:00 PM, Sun 9:00 AM–2:00 PM.
+- **Pattom, Thiruvananthapuram (NABH Accredited):** Opp. Vydyuthi Bhavan, Pattom, Thiruvananthapuram, Kerala 695004 — Tel: 0471 2554545 / 2444315 / 4248545 / 4252545 — Email: ycdcmail@yahoo.com — Mon–Sat 9:00 AM–7:00 PM, Sun 9:00 AM–2:00 PM.
 - **Whitefield, Bengaluru:** 4th Floor, Premium Square, Whitefield Main Road, Near ITPL, Bengaluru, Karnataka 560066 — Tel: +91 88842 54545 — Mon–Sat 9:00 AM–7:00 PM, Sun 9:00 AM–2:00 PM.
 - **Email:** info@ycdc.in
 
@@ -208,8 +208,9 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
 ## Clinical Centres
 
 ### Pattom, Thiruvananthapuram (NABH Accredited & ISO 9001:2015)
-- Address: Marappalam Road, Opposite IndusInd Bank, Pattom, Thiruvananthapuram, Kerala 695004
-- Phone: [+91 471 310 0707](tel:+914713100707)
+- Address: Opp. Vydyuthi Bhavan, Pattom, Thiruvananthapuram, Kerala 695004
+- Phone: 0471 2554545 / 2444315 / 4248545 / 4252545
+- Email: [ycdcmail@yahoo.com](mailto:ycdcmail@yahoo.com)
 - Hours: Mon–Sat 9:00 AM–7:00 PM, Sunday 9:00 AM–2:00 PM
 
 ### Whitefield, Bengaluru

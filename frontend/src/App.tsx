@@ -34,6 +34,7 @@ import { getPageFromPath, PAGE_PATHS } from './routes/pageRoutes';
 import type { PageId } from './types/navigation';
 import { scrollToTop } from './utils/scroll';
 import { useAppContext } from './contexts';
+import { TRIVANDRUM_PHONES } from './data/contact';
 import { RootLayout } from './layouts';
 import { useAppDispatch, useAppSelector } from './store/hooks';
 import {
@@ -574,7 +575,7 @@ function AppContent() {
                   {/* Branch Hotline Quick Call Buttons */}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
                     <a
-                      href="tel:+918884254545"
+                      href={TRIVANDRUM_PHONES[0].href}
                       style={{
                         padding: '10px 12px',
                         backgroundColor: '#FFFFFF',

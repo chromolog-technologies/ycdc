@@ -22,6 +22,7 @@ import ConsultationForm from '../components/ConsultationForm';
 import useScrollReveal from '../hooks/useScrollReveal';
 import { API_BASE_URL, backendAssetUrl } from '../config';
 import type { PageId } from '../types/navigation';
+import { TRIVANDRUM_PHONES } from '../data/contact';
 
 interface HomePageProps {
   onNavigateToPage: (page: PageId) => void;
@@ -1422,7 +1423,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="facility-meta-group">
                   <div className="facility-meta-label">Address</div>
                   <div className="facility-meta-val">
-                    Marappalam Road, Opposite IndusInd Bank, Pattom, Thiruvananthapuram, Kerala - 695004
+                    Opp. Vydyuthi Bhavan, Pattom, Thiruvananthapuram, Kerala - 695004
                   </div>
                 </div>
 
@@ -1436,9 +1437,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="facility-meta-group">
                   <div className="facility-meta-label">Telephone Inquiries</div>
                   <div className="facility-meta-val">
-                    <a href="tel:+914713100707" style={{ color: 'inherit', textDecoration: 'none', fontWeight: 600 }}>
-                      +91 471 310 0707
-                    </a>
+                    <span style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}>
+                      {TRIVANDRUM_PHONES.map((p) => (
+                        <a key={p.href} href={p.href} style={{ color: 'inherit', textDecoration: 'none', fontWeight: 600, whiteSpace: 'nowrap' }}>{p.label}</a>
+                      ))}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1454,7 +1457,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <span>Open Maps</span>
                 </a>
                 <a
-                  href="tel:+914713100707"
+                  href={TRIVANDRUM_PHONES[0].href}
                   className="btn-facility-book"
                 >
                   <Phone size={14} />

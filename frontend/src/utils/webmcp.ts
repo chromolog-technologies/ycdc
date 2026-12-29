@@ -68,8 +68,8 @@ export function registerWebMcpTools(): void {
           {
             name: 'YCDC — Pattom, Thiruvananthapuram',
             accreditation: 'NABH Accredited & ISO 9001:2015',
-            address: 'Marappalam Road, Opposite IndusInd Bank, Pattom, Thiruvananthapuram, Kerala 695004',
-            phone: '+91 471 310 0707',
+            address: 'Opp. Vydyuthi Bhavan, Pattom, Thiruvananthapuram, Kerala 695004',
+            phone: '0471 2554545 / 2444315 / 4248545 / 4252545',
             hours: 'Mon–Sat: 9:00 AM–7:00 PM; Sun: 9:00 AM–2:00 PM',
           },
           {

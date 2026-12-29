@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, ArrowRight } from 'lucide-react';
 import { API_BASE_URL } from '../config';
+import { TRIVANDRUM_PHONES } from '../data/contact';
 
 export default function ContactUs() {
   const [branch, setBranch] = useState('trivandrum');
@@ -264,15 +265,19 @@ export default function ContactUs() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.9rem' }}>
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <MapPin size={18} style={{ color: '#536B4C', flexShrink: 0, marginTop: '2px' }} />
-                  <span style={{ color: '#242923', lineHeight: '1.5' }}>Marappalam Road, Opposite IndusInd Bank, Pattom, Thiruvananthapuram - 695004</span>
+                  <span style={{ color: '#242923', lineHeight: '1.5' }}>Opp. Vydyuthi Bhavan, Pattom, Thiruvananthapuram, Kerala - 695004</span>
                 </div>
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <Phone size={18} style={{ color: '#536B4C', flexShrink: 0 }} />
-                  <a href="tel:+914713100707" style={{ color: '#536B4C', fontWeight: 'bold' }}>+91 471 310 0707</a>
+                  <span style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}>
+                    {TRIVANDRUM_PHONES.map((p) => (
+                      <a key={p.href} href={p.href} style={{ color: '#536B4C', fontWeight: 'bold', whiteSpace: 'nowrap' }}>{p.label}</a>
+                    ))}
+                  </span>
                 </div>
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <Mail size={18} style={{ color: '#536B4C', flexShrink: 0 }} />
-                  <a href="mailto:trivandrum@ycdcdermatology.com" style={{ color: '#536B4C', textDecoration: 'none' }}>trivandrum@ycdcdermatology.com</a>
+                  <a href="mailto:ycdcmail@yahoo.com" style={{ color: '#536B4C', textDecoration: 'none' }}>ycdcmail@yahoo.com</a>
                 </div>
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <Clock size={18} style={{ color: '#536B4C', flexShrink: 0 }} />
