@@ -43,7 +43,21 @@ export default function useScrollReveal() {
 
     scanAndObserve();
 
+    // Lazy-loaded pages and API content can mount long after navigation, so
+    // pick up new elements whenever they appear instead of at fixed delays.
+    let frame = 0;
+    const mutationObserver = new MutationObserver((mutations) => {
+      if (frame || !mutations.some((m) => m.addedNodes.length > 0)) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        scanAndObserve();
+      });
+    });
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
+
     return () => {
+      mutationObserver.disconnect();
+      cancelAnimationFrame(frame);
       if (observerRef.current) {
         observerRef.current.disconnect();
       }
