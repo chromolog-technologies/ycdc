@@ -31,6 +31,7 @@ import { leadService } from '../services/leadService';
 import StaffAccounts from '../components/StaffAccounts';
 import api from '../lib/api';
 import { backendAssetUrl } from '../config';
+import { playAlertSound } from '../utils/alertSound';
 
 export default function AdminPortal() {
   const navigate = useNavigate();
@@ -159,6 +160,37 @@ export default function AdminPortal() {
     setTimeout(() => setToast(null), 3000);
   };
 
+  // Highest lead id seen so far; null until the first load, so old leads never trigger an alert
+  const newestLeadId = useRef<number | null>(null);
+  const applyLeads = (latest: Array<{ id: number }>, alertOnNew: boolean) => {
+    const known = newestLeadId.current;
+    const newCount = known === null ? 0 : latest.filter((l) => l.id > known).length;
+    newestLeadId.current = Math.max(known ?? 0, ...latest.map((l) => l.id));
+    setLeads(latest);
+    if (alertOnNew && newCount > 0) {
+      showToastMessage(newCount === 1 ? '1 new booking / enquiry received' : `${newCount} new bookings / enquiries received`);
+      void playAlertSound();
+    }
+  };
+
+  // Check for new bookings every minute, also while this tab is in the background.
+  // Only the leads are reloaded, so open forms and the selected lead stay as they are.
+  const checkNewLeads = useRef<() => Promise<void>>(async () => {});
+  useEffect(() => {
+    checkNewLeads.current = async () => {
+      if (!token) return;
+      try {
+        applyLeads(await adminService.getLeads(), true);
+      } catch (err) {
+        console.error('Error checking for new bookings:', err);
+      }
+    };
+  });
+  useEffect(() => {
+    const timer = setInterval(() => void checkNewLeads.current(), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError(null);
@@ -188,6 +220,7 @@ export default function AdminPortal() {
     } finally {
       localStorage.removeItem('ycdc_admin_token');
       localStorage.removeItem('ycdc_admin_user');
+      newestLeadId.current = null;
       setToken(null);
       setUser(null);
       navigate('/');
@@ -198,7 +231,7 @@ export default function AdminPortal() {
     if (!silent) setLoading(true);
     try {
       if (activeTab === 'crm' || activeTab === 'dashboard') {
-        setLeads(await adminService.getLeads());
+        applyLeads(await adminService.getLeads(), silent);
       } 
       
       if (activeTab === 'doctors' || activeTab === 'dashboard') {
