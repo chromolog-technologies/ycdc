@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, ArrowRight } from 'lucide-react';
 import { API_BASE_URL } from '../config';
+import WhatsAppButton from '../components/WhatsAppButton';
 import { TRIVANDRUM_PHONES } from '../data/contact';
 
 export default function ContactUs() {
@@ -284,6 +285,7 @@ export default function ContactUs() {
                   <span style={{ color: '#565F55' }}>Mon - Sat: 8:00 AM - 8:00 PM, Sun: 9:00 AM - 2:00 PM</span>
                 </div>
               </div>
+              <WhatsAppButton branch="trivandrum" label="Trivandrum" />
               <div style={{ marginTop: '20px', paddingTop: '14px', borderTop: '1px solid #EFE9DF' }}>
                 <a 
                   href="https://www.google.com/maps/search/?api=1&query=Dr.+Yogiraj+Centre+for+Dermatology+Pattom+Trivandrum" 
@@ -322,6 +324,7 @@ export default function ContactUs() {
                   <span style={{ color: '#565F55' }}>Mon - Sat: 8:00 AM - 8:00 PM, Sun: 9:00 AM - 2:00 PM</span>
                 </div>
               </div>
+              <WhatsAppButton branch="bangalore" label="Bangalore" />
               <div style={{ marginTop: '20px', paddingTop: '14px', borderTop: '1px solid #EFE9DF' }}>
                 <a 
                   href="https://www.google.com/maps/search/?api=1&query=YCDC+ACE+Odyssey+Graphite+India+Main+Road+Mahadevapura+Bengaluru+560048" 

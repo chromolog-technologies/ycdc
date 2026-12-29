@@ -19,7 +19,6 @@ export interface AppContextValue {
   brandName: string;
   fullName: string;
   phone: string;
-  whatsapp: string;
   email: string;
   workingHours: string;
   branches: ClinicBranch[];

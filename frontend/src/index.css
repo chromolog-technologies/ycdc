@@ -2204,52 +2204,6 @@ footer.glass-dark {
 }
 
 /* ==========================================================================
-   Floating Action Buttons (Restrained, Crisp & Accessible)
-   ========================================================================== */
-.floating-cta-phone {
-  position: fixed;
-  bottom: 96px;
-  left: 28px;
-  z-index: 998;
-}
-
-.floating-cta-whatsapp {
-  position: fixed;
-  bottom: 28px;
-  left: 28px;
-  z-index: 998;
-}
-
-.floating-circle-btn {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 16px rgba(41, 45, 38, 0.25);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  border: 2px solid #ffffff;
-}
-
-.floating-circle-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(41, 45, 38, 0.35);
-}
-
-@media (max-width: 991px) {
-  .floating-cta-phone,
-  .floating-cta-whatsapp,
-  .desktop-only-cta {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-}
-
-/* ==========================================================================
    Scroll Reveal Animations (Gentle 20-28px rise over ~650ms)
    ========================================================================== */
 .reveal {
@@ -9126,11 +9080,6 @@ footer.glass-dark {
 }
 
 @media (max-width: 768px) {
-  .floating-cta-phone,
-  .floating-cta-whatsapp {
-    display: none !important;
-  }
-
   .mobile-bottom-quickbar {
     display: flex;
     position: fixed;
@@ -9172,22 +9121,12 @@ footer.glass-dark {
     transform: scale(0.9);
   }
 
-  .mobile-call-btn {
-    background: rgba(255, 255, 255, 0.15);
-    color: #ffffff;
-  }
-
   .mobile-book-btn {
     background: linear-gradient(135deg, #B49A68 0%, #D4B988 100%);
     color: #43583E;
     width: 48px;
     height: 48px;
     box-shadow: 0 4px 14px rgba(180, 154, 104, 0.4);
-  }
-
-  .mobile-whatsapp-btn {
-    background: #25D366;
-    color: #ffffff;
   }
 
   .back-to-top-btn {

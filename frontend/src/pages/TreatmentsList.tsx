@@ -16,7 +16,7 @@ import {
   Calendar
 } from 'lucide-react';
 import { API_BASE_URL } from '../config';
-import { useAppContext } from '../contexts';
+import { branchWhatsAppUrl } from '../data/contact';
 import type { Treatment, TreatmentsListProps } from '../types';
 import { TREATMENT_IMAGES, MOCK_SERVICES } from '../data/treatmentsData';
 
@@ -50,7 +50,6 @@ export default function TreatmentsList({ onBookTreatment }: TreatmentsListProps)
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
-  const { whatsapp } = useAppContext();
   const [activeModalTreatment, setActiveModalTreatment] = useState<Treatment | null>(null);
 
   const [searchParams] = useSearchParams();
@@ -852,8 +851,8 @@ export default function TreatmentsList({ onBookTreatment }: TreatmentsListProps)
                 <button
                   onClick={() => {
                     const branchName = activeModalTreatment.branch === 'bangalore' ? 'Whitefield, Bangalore' : 'Pattom, Trivandrum';
-                    const message = encodeURIComponent(`Hello YCDC ${branchName} Clinic, I would like to inquire about "${activeModalTreatment.name}".`);
-                    window.open(`https://wa.me/${whatsapp.replace(/\D/g, '')}?text=${message}`, '_blank');
+                    const message = `Hello YCDC ${branchName} Clinic, I would like to inquire about "${activeModalTreatment.name}".`;
+                    window.open(branchWhatsAppUrl(activeModalTreatment.branch, message), '_blank');
                   }}
                   style={{
                     padding: '10px 20px',
