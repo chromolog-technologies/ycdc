@@ -74,7 +74,7 @@ export function registerWebMcpTools(): void {
           },
           {
             name: 'YCDC — Whitefield, Bengaluru',
-            address: '4th Floor, Premium Square, Whitefield Main Road, Near ITPL, Bengaluru, Karnataka 560066',
+            address: '2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka 560048',
             phone: '+91 88842 54545',
             hours: 'Mon–Sat: 9:00 AM–7:00 PM; Sun: 9:00 AM–2:00 PM',
           },

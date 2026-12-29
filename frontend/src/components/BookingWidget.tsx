@@ -28,7 +28,7 @@ import { useAppContext } from '../contexts/AppContext';
 
 const BRANCHES = [
   { id: 'trivandrum', name: 'Pattom, Trivandrum', address: 'Opp. Vydyuthi Bhavan, Pattom' },
-  { id: 'bangalore', name: 'Whitefield, Bangalore', address: '4th Floor, Premium Square, Whitefield Main Road' }
+  { id: 'bangalore', name: 'Whitefield, Bangalore', address: '2nd Floor, ACE Odyssey, Graphite India Main Road, Mahadevapura' }
 ];
 
 const CATEGORY_DEFINITIONS = [

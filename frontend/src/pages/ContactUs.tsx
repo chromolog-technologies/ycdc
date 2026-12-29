@@ -307,7 +307,7 @@ export default function ContactUs() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '0.9rem' }}>
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <MapPin size={18} style={{ color: '#536B4C', flexShrink: 0, marginTop: '2px' }} />
-                  <span style={{ color: '#242923', lineHeight: '1.5' }}>4th Floor, Premium Square, Whitefield Main Road, Near ITPL, Bengaluru - 560066</span>
+                  <span style={{ color: '#242923', lineHeight: '1.5' }}>2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka - 560048</span>
                 </div>
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <Phone size={18} style={{ color: '#536B4C', flexShrink: 0 }} />
@@ -315,7 +315,7 @@ export default function ContactUs() {
                 </div>
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <Mail size={18} style={{ color: '#536B4C', flexShrink: 0 }} />
-                  <a href="mailto:info@ycdcdermatology.com" style={{ color: '#536B4C', textDecoration: 'none' }}>info@ycdcdermatology.com</a>
+                  <a href="mailto:care.ycdcblr@gmail.com" style={{ color: '#536B4C', textDecoration: 'none' }}>care.ycdcblr@gmail.com</a>
                 </div>
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <Clock size={18} style={{ color: '#536B4C', flexShrink: 0 }} />
@@ -324,7 +324,7 @@ export default function ContactUs() {
               </div>
               <div style={{ marginTop: '20px', paddingTop: '14px', borderTop: '1px solid #EFE9DF' }}>
                 <a 
-                  href="https://www.google.com/maps/search/?api=1&query=Dr.+Yogiraj+Centre+for+Dermatology+Whitefield+Bangalore" 
+                  href="https://www.google.com/maps/search/?api=1&query=YCDC+ACE+Odyssey+Graphite+India+Main+Road+Mahadevapura+Bengaluru+560048" 
                   target="_blank" 
                   rel="noopener noreferrer" 
                   style={{ textDecoration: 'none', color: '#B49A68', fontWeight: 'bold', fontSize: '0.88rem', display: 'inline-flex', alignItems: 'center', gap: '8px' }}

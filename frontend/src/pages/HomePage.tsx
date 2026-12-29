@@ -1476,7 +1476,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="facility-meta-group">
                   <div className="facility-meta-label">Address</div>
                   <div className="facility-meta-val">
-                    4th Floor, Premium Square, Whitefield Main Road, Near ITPL, Bengaluru, Karnataka - 560066
+                    2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka - 560048
                   </div>
                 </div>
 
@@ -1499,7 +1499,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
               <div className="facility-actions-row">
                 <a
-                  href="https://maps.google.com/?q=YCDC+Whitefield+Bangalore"
+                  href="https://maps.google.com/?q=YCDC+ACE+Odyssey+Graphite+India+Main+Road+Mahadevapura+Bengaluru+560048"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-facility-maps"

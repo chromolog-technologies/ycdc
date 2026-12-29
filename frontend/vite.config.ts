@@ -91,13 +91,13 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
             '@type': 'MedicalClinic',
             name: 'YCDC — Whitefield, Bengaluru',
             telephone: '+91-88842-54545',
-            email: 'info@ycdc.in',
+            email: 'care.ycdcblr@gmail.com',
             address: {
               '@type': 'PostalAddress',
-              streetAddress: '4th Floor, Premium Square, Whitefield Main Road, Near ITPL',
+              streetAddress: '2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura',
               addressLocality: 'Bengaluru',
               addressRegion: 'Karnataka',
-              postalCode: '560066',
+              postalCode: '560048',
               addressCountry: 'IN',
             },
             openingHoursSpecification: [
@@ -181,7 +181,7 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
 ## Clinical Centres & Contact
 
 - **Pattom, Thiruvananthapuram (NABH Accredited):** Opp. Vydyuthi Bhavan, Pattom, Thiruvananthapuram, Kerala 695004 — Tel: 0471 2554545 / 2444315 / 4248545 / 4252545 — Email: ycdcmail@yahoo.com — Mon–Sat 9:00 AM–7:00 PM, Sun 9:00 AM–2:00 PM.
-- **Whitefield, Bengaluru:** 4th Floor, Premium Square, Whitefield Main Road, Near ITPL, Bengaluru, Karnataka 560066 — Tel: +91 88842 54545 — Mon–Sat 9:00 AM–7:00 PM, Sun 9:00 AM–2:00 PM.
+- **Whitefield, Bengaluru:** 2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka 560048 — Tel: +91 88842 54545 — Email: care.ycdcblr@gmail.com — Mon–Sat 9:00 AM–7:00 PM, Sun 9:00 AM–2:00 PM.
 - **Email:** info@ycdc.in
 
 ## Machine-Readable Resources
@@ -214,8 +214,9 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
 - Hours: Mon–Sat 9:00 AM–7:00 PM, Sunday 9:00 AM–2:00 PM
 
 ### Whitefield, Bengaluru
-- Address: 4th Floor, Premium Square, Whitefield Main Road, Near ITPL, Bengaluru, Karnataka 560066
+- Address: 2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka 560048
 - Phone: [+91 88842 54545](tel:+918884254545)
+- Email: [care.ycdcblr@gmail.com](mailto:care.ycdcblr@gmail.com)
 - Hours: Mon–Sat 9:00 AM–7:00 PM, Sunday 9:00 AM–2:00 PM
 
 ## Contact & Links

@@ -20,8 +20,8 @@ const appContextValue: AppContextValue = {
       id: 'bangalore',
       name: 'Whitefield, Bangalore',
       city: 'Bangalore',
-      address: '4th Floor, Premium Square, Whitefield Main Road, Near ITPL, Bengaluru - 560066',
-      mapUrl: 'https://www.google.com/maps/search/?api=1&query=Yogiraj+Centre+for+Dermatology+Cosmetology+Whitefield+Bengaluru'
+      address: '2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka - 560048',
+      mapUrl: 'https://www.google.com/maps/search/?api=1&query=YCDC+ACE+Odyssey+Graphite+India+Main+Road+Mahadevapura+Bengaluru+560048'
     }
   ],
   socialLinks: {

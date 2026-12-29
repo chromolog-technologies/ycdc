@@ -18,8 +18,9 @@
 - Hours: Mon–Sat 9:00 AM–7:00 PM, Sunday 9:00 AM–2:00 PM
 
 ### Whitefield, Bengaluru
-- Address: 4th Floor, Premium Square, Whitefield Main Road, Near ITPL, Bengaluru, Karnataka 560066
+- Address: 2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka 560048
 - Phone: [+91 88842 54545](tel:+918884254545)
+- Email: [care.ycdcblr@gmail.com](mailto:care.ycdcblr@gmail.com)
 - Hours: Mon–Sat 9:00 AM–7:00 PM, Sunday 9:00 AM–2:00 PM
 
 ## Contact & Links
