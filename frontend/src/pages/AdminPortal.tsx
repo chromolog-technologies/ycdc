@@ -237,43 +237,43 @@ export default function AdminPortal() {
         applyLeads(await adminService.getLeads(), silent);
       } 
       
-      if (activeTab === 'doctors' || activeTab === 'dashboard') {
+      if (activeTab === 'doctors') {
         setDoctors(await adminService.getDoctors());
       } 
       
-      if (activeTab === 'testimonials' || activeTab === 'dashboard') {
+      if (activeTab === 'testimonials') {
         setTestimonials(await adminService.getTestimonials());
       } 
       
-      if (activeTab === 'treatments' || activeTab === 'dashboard') {
+      if (activeTab === 'treatments') {
         setTreatments(await adminService.getServices());
       }
 
-      if (activeTab === 'carecategories' || activeTab === 'dashboard') {
+      if (activeTab === 'carecategories') {
         setCareCategories(await adminService.getCareCategories());
       } 
       
-      if (activeTab === 'gallery' || activeTab === 'dashboard') {
+      if (activeTab === 'gallery') {
         setGallery(await adminService.getGallery());
       }
 
-      if (activeTab === 'journey' || activeTab === 'dashboard') {
+      if (activeTab === 'journey') {
         setJourneyPosts(await adminService.getJourneyPosts());
       } 
       
-      if (activeTab === 'blogs' || activeTab === 'dashboard') {
+      if (activeTab === 'blogs') {
         setBlogs(await adminService.getBlogs());
       } 
       
-      if (activeTab === 'casestudies' || activeTab === 'dashboard') {
+      if (activeTab === 'casestudies') {
         setCaseStudies(await adminService.getCaseStudies());
       }
 
-      if (activeTab === 'resultarchives' || activeTab === 'dashboard') {
+      if (activeTab === 'resultarchives') {
         setResultArchives(await adminService.getResultArchives());
       } 
       
-      if (activeTab === 'seo' || activeTab === 'dashboard') {
+      if (activeTab === 'seo') {
         setSeoConfigs(await adminService.getSeo());
       }
     } catch (err) {
@@ -684,6 +684,8 @@ export default function AdminPortal() {
   const saveAppointment = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
+    // The CRM and dashboard forms show different fields; keep the saved value of any field not on the form
+    const fieldOrSaved = (name: string) => (fd.has(name) ? fd.get(name) : currentAppointment?.[name] ?? null);
     const payload = {
       patient_name: fd.get('patient_name'),
       patient_phone: fd.get('patient_phone'),
@@ -695,10 +697,10 @@ export default function AdminPortal() {
       follow_up_date: fd.get('follow_up_date') || null,
       assigned_to: fd.get('assigned_to') || null,
       service_requested: fd.get('service_requested'),
-      doctor_requested: fd.get('doctor_requested'),
-      preferred_date: fd.get('preferred_date'),
-      preferred_time: fd.get('preferred_time'),
-      concern_type: fd.get('concern_type'),
+      doctor_requested: fieldOrSaved('doctor_requested'),
+      preferred_date: fieldOrSaved('preferred_date'),
+      preferred_time: fieldOrSaved('preferred_time'),
+      concern_type: fieldOrSaved('concern_type'),
       medical_history: fd.get('medical_history'),
       notes: fd.get('notes'),
       status: fd.get('status') || 'Pending'
@@ -1577,30 +1579,6 @@ export default function AdminPortal() {
                           </div>
                         </div>
 
-                        {/* Content & Clinic Resources Summary */}
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '10px', marginBottom: '26px' }}>
-                          {[
-                            { label: 'Clinicians', count: doctors.length, tab: 'doctors' as const, color: '#b45309' },
-                            { label: 'Treatments', count: treatments.length, tab: 'treatments' as const, color: '#15803d' },
-                            { label: 'Care Categories', count: careCategories.length, tab: 'carecategories' as const, color: 'var(--plum-800)' },
-                            { label: 'Gallery Items', count: gallery.length, tab: 'gallery' as const, color: '#0284c7' },
-                            { label: 'Journey Posts', count: journeyPosts.length, tab: 'journey' as const, color: '#db2777' },
-                            { label: 'Blog Articles', count: blogs.length, tab: 'blogs' as const, color: '#4f46e5' },
-                            { label: 'Case Studies', count: caseStudies.length, tab: 'casestudies' as const, color: '#9333ea' },
-                            { label: 'Result Archives', count: resultArchives.length, tab: 'resultarchives' as const, color: '#0f766e' },
-                            { label: 'Testimonials', count: testimonials.length, tab: 'testimonials' as const, color: '#0369a1' }
-                          ].map((item) => (
-                            <div
-                              key={item.tab}
-                              onClick={() => { resetAllForms(); setActiveTab(item.tab); }}
-                              style={{ padding: '10px 12px', borderRadius: '8px', background: 'var(--silk-50)', border: '1px solid var(--silk-200)', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
-                            >
-                              <span style={{ fontSize: '0.72rem', fontWeight: '600', color: 'var(--muted-charcoal)' }}>{item.label}</span>
-                              <strong style={{ fontSize: '1rem', color: item.color }}>{item.count}</strong>
-                            </div>
-                          ))}
-                        </div>
-
                         {/* Quick Actions Panel */}
                         <div className="glass" style={{ padding: '20px', borderRadius: '8px', marginBottom: '30px', border: '1px solid var(--silk-200)', backgroundColor: 'var(--silk-50)' }}>
                           <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: 'var(--plum-900)', marginBottom: '12px' }}>⚡ Operations Quick Actions</div>
@@ -1611,51 +1589,6 @@ export default function AdminPortal() {
                             <button onClick={() => { resetAllForms(); setCurrentAppointment(null); setShowAppointmentModal(true); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
                               <PlusCircle size={14} /> Add Appointment
                             </button>
-                            {hasPermission('manage-doctors') && (
-                              <button onClick={() => { resetAllForms(); setActiveTab('doctors'); setShowDocModal(true); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <PlusCircle size={14} /> Add Doctor
-                              </button>
-                            )}
-                            {hasPermission('manage-treatments') && (
-                              <>
-                                <button onClick={() => { resetAllForms(); setActiveTab('treatments'); setShowTreatmentModal(true); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  <PlusCircle size={14} /> Add Treatment
-                                </button>
-                                <button onClick={() => { resetAllForms(); setActiveTab('carecategories'); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem' }}>
-                                  Care Categories
-                                </button>
-                              </>
-                            )}
-                            {hasPermission('manage-gallery') && (
-                              <>
-                                <button onClick={() => { resetAllForms(); setActiveTab('gallery'); setShowGalleryModal(true); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  <PlusCircle size={14} /> Add Gallery
-                                </button>
-                                <button onClick={() => { resetAllForms(); setActiveTab('journey'); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem' }}>
-                                  Follow Our Journey
-                                </button>
-                              </>
-                            )}
-                            {hasPermission('manage-testimonials') && (
-                              <button onClick={() => { resetAllForms(); setActiveTab('testimonials'); setShowTestimonialModal(true); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <PlusCircle size={14} /> Add Testimonial
-                              </button>
-                            )}
-                            {hasPermission('manage-blogs') && (
-                              <button onClick={() => { resetAllForms(); setActiveTab('blogs'); setShowBlogModal(true); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <PlusCircle size={14} /> Publish Blog
-                              </button>
-                            )}
-                            {hasPermission('manage-case-studies') && (
-                              <>
-                                <button onClick={() => { resetAllForms(); setActiveTab('casestudies'); setShowCaseStudyModal(true); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  <PlusCircle size={14} /> Add Case Study
-                                </button>
-                                <button onClick={() => { resetAllForms(); setActiveTab('resultarchives'); }} className="btn btn-outline" style={{ padding: '8px 14px', fontSize: '0.78rem' }}>
-                                  Result Archives
-                                </button>
-                              </>
-                            )}
                           </div>
                         </div>
 
