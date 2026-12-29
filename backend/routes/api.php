@@ -41,21 +41,20 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     
-    // CRUD Endpoints: any staff member may read, writes need the module permission
-    $writes = ['store', 'update', 'destroy'];
-    Route::apiResource('admin/doctors', DoctorCrudController::class)->middlewareFor($writes, 'permission:manage-doctors');
-    Route::apiResource('admin/testimonials', TestimonialCrudController::class)->middlewareFor($writes, 'permission:manage-testimonials');
-    Route::apiResource('admin/services', TreatmentCrudController::class)->middlewareFor($writes, 'permission:manage-treatments');
-    Route::apiResource('admin/gallery', GalleryCrudController::class)->middlewareFor($writes, 'permission:manage-gallery');
-    Route::apiResource('admin/blogs', BlogCrudController::class)->middlewareFor($writes, 'permission:manage-blogs');
-    Route::apiResource('admin/case-studies', CaseStudyCrudController::class)->middlewareFor($writes, 'permission:manage-case-studies');
-    Route::apiResource('admin/care-categories', CareCategoryCrudController::class)->middlewareFor($writes, 'permission:manage-treatments');
-    Route::apiResource('admin/result-archives', ResultArchiveCrudController::class)->middlewareFor($writes, 'permission:manage-case-studies');
-    Route::apiResource('admin/journey-posts', JourneyPostCrudController::class)->middlewareFor($writes, 'permission:manage-gallery');
-    Route::apiResource('admin/seo', SeoCrudController::class)->only(['index', 'show', 'update'])->middlewareFor('update', 'permission:manage-seo');
-    
-    // Staff accounts (super admins only)
-    Route::apiResource('admin/users', UserCrudController::class)->middleware('role:super-admin');
+    // Website content and staff accounts: super admins only. Branch staff work with leads and appointments.
+    Route::middleware('role:super-admin')->group(function () {
+        Route::apiResource('admin/doctors', DoctorCrudController::class);
+        Route::apiResource('admin/testimonials', TestimonialCrudController::class);
+        Route::apiResource('admin/services', TreatmentCrudController::class);
+        Route::apiResource('admin/gallery', GalleryCrudController::class);
+        Route::apiResource('admin/blogs', BlogCrudController::class);
+        Route::apiResource('admin/case-studies', CaseStudyCrudController::class);
+        Route::apiResource('admin/care-categories', CareCategoryCrudController::class);
+        Route::apiResource('admin/result-archives', ResultArchiveCrudController::class);
+        Route::apiResource('admin/journey-posts', JourneyPostCrudController::class);
+        Route::apiResource('admin/seo', SeoCrudController::class)->only(['index', 'show', 'update']);
+        Route::apiResource('admin/users', UserCrudController::class);
+    });
 
     // Scoped Leads CRM endpoints
     Route::middleware('permission:manage-leads')->group(function () {

@@ -35,9 +35,9 @@ class JourneyPostsTest extends TestCase
     {
         $this->seed(RolesAndPermissionsSeeder::class);
 
-        // Receptionist can read, cannot write
+        // Branch staff cannot open or change website content
         Sanctum::actingAs(User::where('email', 'trivandrum.rec@ycdc.com')->first());
-        $this->getJson('/api/admin/journey-posts')->assertOk();
+        $this->getJson('/api/admin/journey-posts')->assertForbidden();
         $this->postJson('/api/admin/journey-posts', [])->assertForbidden();
 
         // Super admin creates with uploaded image

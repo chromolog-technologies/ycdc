@@ -40,7 +40,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $superAdminRole->givePermissionTo(Permission::all());
 
         $branchAdminRole = Role::firstOrCreate(['name' => 'branch-admin']);
-        $branchAdminRole->givePermissionTo(Permission::all());
+        $branchAdminRole->syncPermissions(['manage-leads']);
 
         $receptionistRole = Role::firstOrCreate(['name' => 'receptionist']);
         $receptionistRole->givePermissionTo(['manage-leads']);

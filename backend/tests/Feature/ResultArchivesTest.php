@@ -37,9 +37,9 @@ class ResultArchivesTest extends TestCase
     {
         $this->seed(RolesAndPermissionsSeeder::class);
 
-        // Receptionist can read, cannot write
+        // Branch staff cannot open or change website content
         Sanctum::actingAs(User::where('email', 'trivandrum.rec@ycdc.com')->first());
-        $this->getJson('/api/admin/result-archives')->assertOk();
+        $this->getJson('/api/admin/result-archives')->assertForbidden();
         $this->postJson('/api/admin/result-archives', [])->assertForbidden();
 
         // Super admin creates archive with uploaded photo and existing path + analysis caption

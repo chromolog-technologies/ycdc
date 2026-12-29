@@ -38,9 +38,9 @@ class CareCategoriesTest extends TestCase
     {
         $this->seed(RolesAndPermissionsSeeder::class);
 
-        // Receptionist can read, cannot write
+        // Branch staff cannot open or change website content
         Sanctum::actingAs(User::where('email', 'trivandrum.rec@ycdc.com')->first());
-        $this->getJson('/api/admin/care-categories')->assertOk();
+        $this->getJson('/api/admin/care-categories')->assertForbidden();
         $this->postJson('/api/admin/care-categories', [])->assertForbidden();
 
         // Super admin can create, update, and delete

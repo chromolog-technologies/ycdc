@@ -217,6 +217,7 @@ export default function AdminPortal() {
       localStorage.setItem('ycdc_admin_token', data.token);
       localStorage.setItem('ycdc_admin_user', JSON.stringify(data.user));
       setShowPassword(false);
+      setActiveTab('dashboard');
       setToken(data.token);
       setUser(data.user);
       navigate('/admin/dashboard', { replace: true });
@@ -785,6 +786,8 @@ export default function AdminPortal() {
     }
   };
 
+  const isSuperAdmin = Boolean(user?.roles.includes('super-admin'));
+
   const hasPermission = (perm: string) => {
     if (!user) return false;
     if (user.roles.includes('super-admin')) return true;
@@ -1312,131 +1315,136 @@ export default function AdminPortal() {
               <FileText size={18} /> Scoped Leads CRM
             </button>
 
-            <span style={{ fontSize: '0.7rem', color: 'var(--muted-charcoal)', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em', padding: '16px 12px 4px' }}>Clinical Resources</span>
+            {/* Website content is managed by super admins only; the API enforces the same rule */}
+            {isSuperAdmin && (
+              <>
+                <span style={{ fontSize: '0.7rem', color: 'var(--muted-charcoal)', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em', padding: '16px 12px 4px' }}>Clinical Resources</span>
 
-            <button 
-              onClick={() => { resetAllForms(); setActiveTab('doctors'); }}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
-                backgroundColor: activeTab === 'doctors' ? 'var(--plum-100)' : 'transparent',
-                color: activeTab === 'doctors' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
-              }}
-            >
-              <Users size={18} /> Doctors
-            </button>
+                <button 
+                  onClick={() => { resetAllForms(); setActiveTab('doctors'); }}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+                    textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
+                    backgroundColor: activeTab === 'doctors' ? 'var(--plum-100)' : 'transparent',
+                    color: activeTab === 'doctors' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
+                  }}
+                >
+                  <Users size={18} /> Doctors
+                </button>
 
-            <button 
-              onClick={() => { resetAllForms(); setActiveTab('testimonials'); }}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
-                backgroundColor: activeTab === 'testimonials' ? 'var(--plum-100)' : 'transparent',
-                color: activeTab === 'testimonials' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
-              }}
-            >
-              <MessageSquare size={18} /> Testimonials
-            </button>
+                <button 
+                  onClick={() => { resetAllForms(); setActiveTab('testimonials'); }}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+                    textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
+                    backgroundColor: activeTab === 'testimonials' ? 'var(--plum-100)' : 'transparent',
+                    color: activeTab === 'testimonials' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
+                  }}
+                >
+                  <MessageSquare size={18} /> Testimonials
+                </button>
 
-            <button 
-              onClick={() => { resetAllForms(); setActiveTab('treatments'); }}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
-                backgroundColor: activeTab === 'treatments' ? 'var(--plum-100)' : 'transparent',
-                color: activeTab === 'treatments' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
-              }}
-            >
-              <Activity size={18} /> Treatments (Services)
-            </button>
+                <button 
+                  onClick={() => { resetAllForms(); setActiveTab('treatments'); }}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+                    textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
+                    backgroundColor: activeTab === 'treatments' ? 'var(--plum-100)' : 'transparent',
+                    color: activeTab === 'treatments' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
+                  }}
+                >
+                  <Activity size={18} /> Treatments (Services)
+                </button>
 
-            <button 
-              onClick={() => { resetAllForms(); setActiveTab('carecategories'); }}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
-                backgroundColor: activeTab === 'carecategories' ? 'var(--plum-100)' : 'transparent',
-                color: activeTab === 'carecategories' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
-              }}
-            >
-              <Layers size={18} /> Care Categories
-            </button>
+                <button 
+                  onClick={() => { resetAllForms(); setActiveTab('carecategories'); }}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+                    textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
+                    backgroundColor: activeTab === 'carecategories' ? 'var(--plum-100)' : 'transparent',
+                    color: activeTab === 'carecategories' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
+                  }}
+                >
+                  <Layers size={18} /> Care Categories
+                </button>
 
-            <button 
-              onClick={() => { resetAllForms(); setActiveTab('gallery'); }}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
-                backgroundColor: activeTab === 'gallery' ? 'var(--plum-100)' : 'transparent',
-                color: activeTab === 'gallery' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
-              }}
-            >
-              <Image size={18} /> Media Gallery
-            </button>
+                <button 
+                  onClick={() => { resetAllForms(); setActiveTab('gallery'); }}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+                    textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
+                    backgroundColor: activeTab === 'gallery' ? 'var(--plum-100)' : 'transparent',
+                    color: activeTab === 'gallery' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
+                  }}
+                >
+                  <Image size={18} /> Media Gallery
+                </button>
 
-            <button 
-              onClick={() => { resetAllForms(); setActiveTab('journey'); }}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
-                backgroundColor: activeTab === 'journey' ? 'var(--plum-100)' : 'transparent',
-                color: activeTab === 'journey' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
-              }}
-            >
-              <Image size={18} /> Follow Our Journey
-            </button>
+                <button 
+                  onClick={() => { resetAllForms(); setActiveTab('journey'); }}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+                    textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
+                    backgroundColor: activeTab === 'journey' ? 'var(--plum-100)' : 'transparent',
+                    color: activeTab === 'journey' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
+                  }}
+                >
+                  <Image size={18} /> Follow Our Journey
+                </button>
 
-            <span style={{ fontSize: '0.7rem', color: 'var(--muted-charcoal)', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em', padding: '16px 12px 4px' }}>Editorial & Growth</span>
+                <span style={{ fontSize: '0.7rem', color: 'var(--muted-charcoal)', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em', padding: '16px 12px 4px' }}>Editorial & Growth</span>
 
-            <button 
-              onClick={() => { resetAllForms(); setActiveTab('blogs'); }}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
-                backgroundColor: activeTab === 'blogs' ? 'var(--plum-100)' : 'transparent',
-                color: activeTab === 'blogs' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
-              }}
-            >
-              <FileSpreadsheet size={18} /> Blogs Manager
-            </button>
+                <button 
+                  onClick={() => { resetAllForms(); setActiveTab('blogs'); }}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+                    textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
+                    backgroundColor: activeTab === 'blogs' ? 'var(--plum-100)' : 'transparent',
+                    color: activeTab === 'blogs' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
+                  }}
+                >
+                  <FileSpreadsheet size={18} /> Blogs Manager
+                </button>
 
-            <button 
-              onClick={() => { resetAllForms(); setActiveTab('casestudies'); }}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
-                backgroundColor: activeTab === 'casestudies' ? 'var(--plum-100)' : 'transparent',
-                color: activeTab === 'casestudies' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
-              }}
-            >
-              <Layers size={18} /> Before & After
-            </button>
+                <button 
+                  onClick={() => { resetAllForms(); setActiveTab('casestudies'); }}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+                    textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
+                    backgroundColor: activeTab === 'casestudies' ? 'var(--plum-100)' : 'transparent',
+                    color: activeTab === 'casestudies' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
+                  }}
+                >
+                  <Layers size={18} /> Before & After
+                </button>
 
-            <button 
-              onClick={() => { resetAllForms(); setActiveTab('resultarchives'); }}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
-                backgroundColor: activeTab === 'resultarchives' ? 'var(--plum-100)' : 'transparent',
-                color: activeTab === 'resultarchives' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
-              }}
-            >
-              <Image size={18} /> Result Archives
-            </button>
+                <button 
+                  onClick={() => { resetAllForms(); setActiveTab('resultarchives'); }}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+                    textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
+                    backgroundColor: activeTab === 'resultarchives' ? 'var(--plum-100)' : 'transparent',
+                    color: activeTab === 'resultarchives' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
+                  }}
+                >
+                  <Image size={18} /> Result Archives
+                </button>
 
-            <button 
-              onClick={() => { resetAllForms(); setActiveTab('seo'); }}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
-                textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
-                backgroundColor: activeTab === 'seo' ? 'var(--plum-100)' : 'transparent',
-                color: activeTab === 'seo' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
-              }}
-            >
-              <Compass size={18} /> SEO Configs
-            </button>
+                <button 
+                  onClick={() => { resetAllForms(); setActiveTab('seo'); }}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '12px', borderRadius: '6px', border: 'none', cursor: 'pointer',
+                    textAlign: 'left', fontWeight: '500', fontSize: '0.9rem',
+                    backgroundColor: activeTab === 'seo' ? 'var(--plum-100)' : 'transparent',
+                    color: activeTab === 'seo' ? 'var(--plum-900)' : 'var(--muted-charcoal)'
+                  }}
+                >
+                  <Compass size={18} /> SEO Configs
+                </button>
+              </>
+            )}
 
-            {user.roles.includes('super-admin') && (
+            {isSuperAdmin && (
               <button
                 onClick={() => { resetAllForms(); setActiveTab('staff'); }}
                 style={{
@@ -3504,7 +3512,7 @@ export default function AdminPortal() {
                 )}
 
                 {/* --- 8. SEO CONFIGURATIONS --- */}
-                {activeTab === 'staff' && user.roles.includes('super-admin') && (
+                {activeTab === 'staff' && isSuperAdmin && (
                   <StaffAccounts currentUserId={user.id} refreshKey={refreshKey} onToast={showToastMessage} />
                 )}
 

@@ -69,30 +69,38 @@ class SecurityHardeningTest extends TestCase
         $this->get('/uploads/leads/' . $signed)->assertOk();
     }
 
-    public function test_receptionist_can_read_but_not_write_content(): void
+    public function test_branch_staff_can_use_leads_but_not_website_content(): void
     {
-        Sanctum::actingAs(User::where('email', 'bangalore.rec@ycdc.com')->first());
+        $modules = ['doctors', 'testimonials', 'services', 'gallery', 'blogs', 'case-studies', 'care-categories', 'result-archives', 'journey-posts', 'seo', 'users'];
 
-        $this->getJson('/api/admin/doctors')->assertOk();
-        $this->getJson('/api/admin/leads')->assertOk();
-        $this->postJson('/api/admin/doctors', [])->assertForbidden();
-        $this->deleteJson('/api/admin/blogs/anything')->assertForbidden();
-        $this->putJson('/api/admin/seo/1', [])->assertForbidden();
+        foreach (['trivandrum.admin', 'bangalore.admin', 'trivandrum.rec', 'bangalore.rec'] as $name) {
+            $staff = User::where('email', "{$name}@ycdc.com")->first();
+            // Live branch admins were created with every permission; that must not open content either
+            if ($staff->hasRole('branch-admin')) {
+                $staff->roles->first()->syncPermissions(\Spatie\Permission\Models\Permission::all());
+            }
+            Sanctum::actingAs($staff->fresh());
+
+            $this->getJson('/api/admin/leads')->assertOk();
+            foreach ($modules as $module) {
+                $this->getJson("/api/admin/{$module}")->assertForbidden();
+                $this->putJson("/api/admin/{$module}/1", [])->assertForbidden();
+                if ($module !== 'seo') {
+                    $this->postJson("/api/admin/{$module}", [])->assertForbidden();
+                    $this->deleteJson("/api/admin/{$module}/1")->assertForbidden();
+                }
+            }
+        }
     }
 
-    public function test_branch_admin_and_super_admin_can_write(): void
+    public function test_super_admin_can_manage_website_content(): void
     {
-        $payload = ['name' => 'A Patient', 'rating' => 5, 'text' => 'Great care'];
+        Sanctum::actingAs(User::where('email', 'admin@ycdc.com')->first());
 
-        Sanctum::actingAs(User::where('email', 'bangalore.admin@ycdc.com')->first());
-        $this->postJson('/api/admin/testimonials', $payload)->assertOk();
-
-        // Super admin passes via Gate::before even without a direct permission
-        $super = User::where('email', 'admin@ycdc.com')->first();
-        $super->roles->first()->syncPermissions([]);
-        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
-        Sanctum::actingAs($super->fresh());
-        $this->postJson('/api/admin/testimonials', $payload)->assertOk();
+        foreach (['doctors', 'testimonials', 'services', 'gallery', 'blogs', 'case-studies', 'care-categories', 'result-archives', 'journey-posts', 'seo', 'users'] as $module) {
+            $this->getJson("/api/admin/{$module}")->assertOk();
+        }
+        $this->postJson('/api/admin/testimonials', ['name' => 'A Patient', 'rating' => 5, 'text' => 'Great care'])->assertOk();
     }
 
     public function test_debug_reset_and_missing_seo_routes_are_gone(): void
