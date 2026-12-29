@@ -9,6 +9,8 @@ import {
   LogOut, 
   Trash2, 
   Edit, 
+  Eye,
+  EyeOff,
   Check, 
   AlertTriangle,
   Lock,
@@ -51,6 +53,7 @@ export default function AdminPortal() {
   // Login form state
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loginLoading, setLoginLoading] = useState(false);
 
@@ -213,6 +216,7 @@ export default function AdminPortal() {
       const data = await adminService.login({ email, password });
       localStorage.setItem('ycdc_admin_token', data.token);
       localStorage.setItem('ycdc_admin_user', JSON.stringify(data.user));
+      setShowPassword(false);
       setToken(data.token);
       setUser(data.user);
       navigate('/admin/dashboard', { replace: true });
@@ -1119,7 +1123,7 @@ export default function AdminPortal() {
                 </span>
                 <input
                   id="admin-login-password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -1136,6 +1140,15 @@ export default function AdminPortal() {
                     boxSizing: 'border-box'
                   }}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((shown) => !shown)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  title={showPassword ? 'Hide password' : 'Show password'}
+                  style={{ display: 'flex', alignItems: 'center', padding: '12px 14px', background: 'none', border: 'none', color: '#536B4C', cursor: 'pointer', flexShrink: 0 }}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
               </div>
             </div>
 

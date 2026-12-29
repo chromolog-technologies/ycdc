@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Edit, PlusCircle, Trash2 } from 'lucide-react';
+import { Edit, Eye, EyeOff, PlusCircle, Trash2 } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import { adminService } from '../services/adminService';
 
@@ -46,6 +46,7 @@ export default function StaffAccounts({ currentUserId, refreshKey, onToast }: St
   const [editing, setEditing] = useState<StaffUser | 'new' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const load = useCallback(
     () =>
@@ -64,6 +65,7 @@ export default function StaffAccounts({ currentUserId, refreshKey, onToast }: St
 
   const openForm = (target: StaffUser | 'new' | null) => {
     setError(null);
+    setShowPassword(false);
     setEditing(target);
   };
 
@@ -121,7 +123,18 @@ export default function StaffAccounts({ currentUserId, refreshKey, onToast }: St
           </div>
           <div>
             <label className="form-label" htmlFor="staff-password">{current ? 'New Password (leave blank to keep the current one)' : 'Password'}</label>
-            <input id="staff-password" type="password" name="password" required={!current} minLength={10} autoComplete="new-password" className="form-input" placeholder="At least 10 characters, with letters and numbers" />
+            <div style={{ position: 'relative' }}>
+              <input id="staff-password" type={showPassword ? 'text' : 'password'} name="password" required={!current} minLength={10} autoComplete="new-password" className="form-input" style={{ paddingRight: '48px' }} placeholder="At least 10 characters, with letters and numbers" />
+              <button
+                type="button"
+                onClick={() => setShowPassword((shown) => !shown)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                title={showPassword ? 'Hide password' : 'Show password'}
+                style={{ position: 'absolute', top: 0, right: 0, height: '100%', padding: '0 14px', display: 'flex', alignItems: 'center', background: 'none', border: 'none', color: '#536B4C', cursor: 'pointer' }}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
           </div>
           <div>
             <label className="form-label" htmlFor="staff-branch">Assigned Branch</label>

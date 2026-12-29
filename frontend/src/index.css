@@ -10484,3 +10484,9 @@ footer.glass-dark {
     );
   }
 }
+
+/* Edge adds its own show-password icon, which would sit beside ours */
+#admin-login-password::-ms-reveal,
+#staff-password::-ms-reveal {
+  display: none;
+}
