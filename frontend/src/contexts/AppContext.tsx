@@ -7,7 +7,7 @@ const appContextValue: AppContextValue = {
   phone: '+918884254545',
   whatsapp: '+918884254545',
   email: 'care.ycdcblr@gmail.com',
-  workingHours: 'Mon - Sat: 9:00 AM - 7:00 PM (Sunday: Open till 2:00 PM)',
+  workingHours: 'Mon - Sat: 8:00 AM - 8:00 PM, Sun: 9:00 AM - 2:00 PM',
   branches: [
     {
       id: 'trivandrum',

@@ -76,8 +76,8 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
               {
                 '@type': 'OpeningHoursSpecification',
                 dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-                opens: '09:00',
-                closes: '19:00',
+                opens: '08:00',
+                closes: '20:00',
               },
               {
                 '@type': 'OpeningHoursSpecification',
@@ -104,8 +104,8 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
               {
                 '@type': 'OpeningHoursSpecification',
                 dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-                opens: '09:00',
-                closes: '19:00',
+                opens: '08:00',
+                closes: '20:00',
               },
               {
                 '@type': 'OpeningHoursSpecification',
@@ -180,8 +180,8 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
 
 ## Clinical Centres & Contact
 
-- **Pattom, Thiruvananthapuram (NABH Accredited):** Opp. Vydyuthi Bhavan, Pattom, Thiruvananthapuram, Kerala 695004 — Tel: 0471 2554545 / 2444315 / 4248545 / 4252545 — Email: ycdcmail@yahoo.com — Mon–Sat 9:00 AM–7:00 PM, Sun 9:00 AM–2:00 PM.
-- **Whitefield, Bengaluru:** 2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka 560048 — Tel: +91 88842 54545 — Email: care.ycdcblr@gmail.com — Mon–Sat 9:00 AM–7:00 PM, Sun 9:00 AM–2:00 PM.
+- **Pattom, Thiruvananthapuram (NABH Accredited):** Opp. Vydyuthi Bhavan, Pattom, Thiruvananthapuram, Kerala 695004 — Tel: 0471 2554545 / 2444315 / 4248545 / 4252545 — Email: ycdcmail@yahoo.com — Mon–Sat 8:00 AM–8:00 PM, Sun 9:00 AM–2:00 PM.
+- **Whitefield, Bengaluru:** 2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka 560048 — Tel: +91 88842 54545 — Email: care.ycdcblr@gmail.com — Mon–Sat 8:00 AM–8:00 PM, Sun 9:00 AM–2:00 PM.
 - **Email:** Trivandrum ycdcmail@yahoo.com; Bangalore care.ycdcblr@gmail.com
 
 ## Machine-Readable Resources
@@ -211,13 +211,13 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
 - Address: Opp. Vydyuthi Bhavan, Pattom, Thiruvananthapuram, Kerala 695004
 - Phone: 0471 2554545 / 2444315 / 4248545 / 4252545
 - Email: [ycdcmail@yahoo.com](mailto:ycdcmail@yahoo.com)
-- Hours: Mon–Sat 9:00 AM–7:00 PM, Sunday 9:00 AM–2:00 PM
+- Hours: Mon–Sat 8:00 AM–8:00 PM, Sunday 9:00 AM–2:00 PM
 
 ### Whitefield, Bengaluru
 - Address: 2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka 560048
 - Phone: [+91 88842 54545](tel:+918884254545)
 - Email: [care.ycdcblr@gmail.com](mailto:care.ycdcblr@gmail.com)
-- Hours: Mon–Sat 9:00 AM–7:00 PM, Sunday 9:00 AM–2:00 PM
+- Hours: Mon–Sat 8:00 AM–8:00 PM, Sunday 9:00 AM–2:00 PM
 
 ## Contact & Links
 

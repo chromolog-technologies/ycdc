@@ -1430,7 +1430,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="facility-meta-group">
                   <div className="facility-meta-label">Working Hours</div>
                   <div className="facility-meta-val">
-                    Mon - Sat: 9:00 AM - 7:00 PM (Sunday: Open till 2:00 PM)
+                    Mon - Sat: 8:00 AM - 8:00 PM, Sun: 9:00 AM - 2:00 PM
                   </div>
                 </div>
 
@@ -1483,7 +1483,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="facility-meta-group">
                   <div className="facility-meta-label">Working Hours</div>
                   <div className="facility-meta-val">
-                    Mon - Sat: 9:00 AM - 7:00 PM (Sunday: Open till 2:00 PM)
+                    Mon - Sat: 8:00 AM - 8:00 PM, Sun: 9:00 AM - 2:00 PM
                   </div>
                 </div>
 

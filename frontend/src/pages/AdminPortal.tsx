@@ -1441,6 +1441,8 @@ export default function AdminPortal() {
                               <label className="form-label">Preferred Time Slot</label>
                               <select name="preferred_time" defaultValue="Flexible" className="form-select">
                                 <option value="Flexible">Flexible (Unassigned)</option>
+                                <option value="08:00 AM">08:00 AM</option>
+                                <option value="08:30 AM">08:30 AM</option>
                                 <option value="09:00 AM">09:00 AM</option>
                                 <option value="09:30 AM">09:30 AM</option>
                                 <option value="10:00 AM">10:00 AM</option>
@@ -1460,6 +1462,9 @@ export default function AdminPortal() {
                                 <option value="05:00 PM">05:00 PM</option>
                                 <option value="05:30 PM">05:30 PM</option>
                                 <option value="06:00 PM">06:00 PM</option>
+                                <option value="06:30 PM">06:30 PM</option>
+                                <option value="07:00 PM">07:00 PM</option>
+                                <option value="07:30 PM">07:30 PM</option>
                               </select>
                             </div>
                           </div>

@@ -281,7 +281,7 @@ export default function ContactUs() {
                 </div>
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <Clock size={18} style={{ color: '#536B4C', flexShrink: 0 }} />
-                  <span style={{ color: '#565F55' }}>Mon - Sat: 9:00 AM - 7:00 PM (Sunday: Open till 2:00 PM)</span>
+                  <span style={{ color: '#565F55' }}>Mon - Sat: 8:00 AM - 8:00 PM, Sun: 9:00 AM - 2:00 PM</span>
                 </div>
               </div>
               <div style={{ marginTop: '20px', paddingTop: '14px', borderTop: '1px solid #EFE9DF' }}>
@@ -319,7 +319,7 @@ export default function ContactUs() {
                 </div>
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <Clock size={18} style={{ color: '#536B4C', flexShrink: 0 }} />
-                  <span style={{ color: '#565F55' }}>Mon - Sat: 9:00 AM - 7:00 PM (Sunday: Open till 2:00 PM)</span>
+                  <span style={{ color: '#565F55' }}>Mon - Sat: 8:00 AM - 8:00 PM, Sun: 9:00 AM - 2:00 PM</span>
                 </div>
               </div>
               <div style={{ marginTop: '20px', paddingTop: '14px', borderTop: '1px solid #EFE9DF' }}>
