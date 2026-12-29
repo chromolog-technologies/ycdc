@@ -51,10 +51,17 @@ const CATEGORIES = CATEGORY_DEFINITIONS.map((cat) => ({
     }))
 }));
 
-/** Half-hour slots within clinic hours: Mon - Sat 8 AM - 8 PM, Sun 9 AM - 2 PM. Same labels as the admin panel. */
-const getTimeSlots = (date: string): string[] => {
+/** Opening and closing hour (24h) of each clinic */
+const CLINIC_HOURS: Record<string, { weekday: [number, number]; sunday: [number, number] }> = {
+  trivandrum: { weekday: [8, 20], sunday: [9, 14] },
+  bangalore: { weekday: [10, 20], sunday: [10, 14] }
+};
+
+/** Half-hour slots within the clinic's hours on that day. Same labels as the admin panel. */
+const getTimeSlots = (branch: string, date: string): string[] => {
   const isSunday = date !== '' && new Date(`${date}T00:00:00`).getDay() === 0;
-  const [open, close] = isSunday ? [9, 14] : [8, 20];
+  const hours = CLINIC_HOURS[branch] ?? CLINIC_HOURS.trivandrum;
+  const [open, close] = isSunday ? hours.sunday : hours.weekday;
   return Array.from({ length: (close - open) * 2 }, (_, i) => {
     const hour = open + Math.floor(i / 2);
     const minutes = i % 2 ? '30' : '00';
@@ -372,6 +379,10 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
                       ? service
                       : (validServices[0]?.id || catServices[0]?.id || service);
                     dispatch(setBookingSelection({ branch: b.id, service: nextService }));
+                    // The other clinic may not be open at the time already chosen
+                    if (time && !getTimeSlots(b.id, date).includes(time)) {
+                      dispatch(setBookingField({ field: 'time', value: '' }));
+                    }
                   }}
                   style={{
                     padding: '20px',
@@ -551,7 +562,7 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
                     const nextDate = e.target.value;
                     dispatch(setBookingField({ field: 'date', value: nextDate }));
                     // Sunday hours are shorter, so drop a time the new day does not offer
-                    if (time && !getTimeSlots(nextDate).includes(time)) {
+                    if (time && !getTimeSlots(branch, nextDate).includes(time)) {
                       dispatch(setBookingField({ field: 'time', value: '' }));
                     }
                   }}
@@ -573,7 +584,7 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
                   required
                 >
                   <option value="">Select time</option>
-                  {getTimeSlots(date).map((slot) => (
+                  {getTimeSlots(branch, date).map((slot) => (
                     <option key={slot} value={slot}>{slot}</option>
                   ))}
                 </select>

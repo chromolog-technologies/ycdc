@@ -104,13 +104,13 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
               {
                 '@type': 'OpeningHoursSpecification',
                 dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-                opens: '08:00',
+                opens: '10:00',
                 closes: '20:00',
               },
               {
                 '@type': 'OpeningHoursSpecification',
                 dayOfWeek: ['Sunday'],
-                opens: '09:00',
+                opens: '10:00',
                 closes: '14:00',
               },
             ],
@@ -181,7 +181,7 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
 ## Clinical Centres & Contact
 
 - **Pattom, Thiruvananthapuram (NABH Accredited):** Opp. Vydyuthi Bhavan, Pattom, Thiruvananthapuram, Kerala 695004 — Tel: 0471 2554545 / 2444315 / 4248545 / 4252545 — Email: ycdcmail@yahoo.com — Mon–Sat 8:00 AM–8:00 PM, Sun 9:00 AM–2:00 PM.
-- **Whitefield, Bengaluru:** 2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka 560048 — Tel: +91 88842 54545 — Email: care.ycdcblr@gmail.com — Mon–Sat 8:00 AM–8:00 PM, Sun 9:00 AM–2:00 PM.
+- **Whitefield, Bengaluru:** 2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka 560048 — Tel: +91 88842 54545 — Email: care.ycdcblr@gmail.com — Mon–Sat 10:00 AM–8:00 PM, Sun 10:00 AM–2:00 PM.
 - **Email:** Trivandrum ycdcmail@yahoo.com; Bangalore care.ycdcblr@gmail.com
 
 ## Machine-Readable Resources
@@ -217,7 +217,7 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
 - Address: 2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka 560048
 - Phone: [+91 88842 54545](tel:+918884254545)
 - Email: [care.ycdcblr@gmail.com](mailto:care.ycdcblr@gmail.com)
-- Hours: Mon–Sat 8:00 AM–8:00 PM, Sunday 9:00 AM–2:00 PM
+- Hours: Mon–Sat 10:00 AM–8:00 PM, Sunday 10:00 AM–2:00 PM
 
 ## Contact & Links
 

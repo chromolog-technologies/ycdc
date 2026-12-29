@@ -321,7 +321,7 @@ export default function ContactUs() {
                 </div>
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <Clock size={18} style={{ color: '#536B4C', flexShrink: 0 }} />
-                  <span style={{ color: '#565F55' }}>Mon - Sat: 8:00 AM - 8:00 PM, Sun: 9:00 AM - 2:00 PM</span>
+                  <span style={{ color: '#565F55' }}>Mon - Sat: 10:00 AM - 8:00 PM, Sun: 10:00 AM - 2:00 PM</span>
                 </div>
               </div>
               <WhatsAppButton branch="bangalore" label="Bangalore" />

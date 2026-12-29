@@ -77,7 +77,7 @@ export function registerWebMcpTools(): void {
             address: '2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka 560048',
             email: 'care.ycdcblr@gmail.com',
             phone: '+91 88842 54545',
-            hours: 'Mon–Sat: 8:00 AM–8:00 PM; Sun: 9:00 AM–2:00 PM',
+            hours: 'Mon–Sat: 10:00 AM–8:00 PM; Sun: 10:00 AM–2:00 PM',
           },
         ],
       }),
