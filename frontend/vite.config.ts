@@ -29,7 +29,7 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
           'NABH accredited (Trivandrum) and ISO 9001:2015 certified clinical and cosmetic dermatology institution providing evidence-based skin, hair, and laser therapies since 1980 under Dr. K. Yogiraj.',
         foundingDate: '1980',
         telephone: '+91-88842-54545',
-        email: 'info@ycdc.in',
+        email: ['ycdcmail@yahoo.com', 'care.ycdcblr@gmail.com'],
         medicalSpecialty: ['Dermatology', 'Cosmetic Dermatology', 'Trichology'],
         sameAs: [
           'https://www.instagram.com/ycdc_in/',
@@ -182,7 +182,7 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
 
 - **Pattom, Thiruvananthapuram (NABH Accredited):** Opp. Vydyuthi Bhavan, Pattom, Thiruvananthapuram, Kerala 695004 — Tel: 0471 2554545 / 2444315 / 4248545 / 4252545 — Email: ycdcmail@yahoo.com — Mon–Sat 9:00 AM–7:00 PM, Sun 9:00 AM–2:00 PM.
 - **Whitefield, Bengaluru:** 2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka 560048 — Tel: +91 88842 54545 — Email: care.ycdcblr@gmail.com — Mon–Sat 9:00 AM–7:00 PM, Sun 9:00 AM–2:00 PM.
-- **Email:** info@ycdc.in
+- **Email:** Trivandrum ycdcmail@yahoo.com; Bangalore care.ycdcblr@gmail.com
 
 ## Machine-Readable Resources
 
@@ -221,7 +221,8 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
 
 ## Contact & Links
 
-- Email: [info@ycdc.in](mailto:info@ycdc.in)
+- Email (Trivandrum): [ycdcmail@yahoo.com](mailto:ycdcmail@yahoo.com)
+- Email (Bangalore): [care.ycdcblr@gmail.com](mailto:care.ycdcblr@gmail.com)
 - [About Us](${siteUrl}/about-us)
 - [Treatments](${siteUrl}/treatments)
 - [Our Team](${siteUrl}/our-team)
@@ -243,7 +244,7 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
     provider: {
       name: 'Yogiraj Centre for Dermatology & Cosmetology (YCDC)',
       url: `${siteUrl}/`,
-      contactEmail: 'info@ycdc.in',
+      contactEmail: 'care.ycdcblr@gmail.com',
     },
     capabilities: {
       tools: true,

@@ -875,8 +875,12 @@ function AppContent() {
                     <Phone size={13} style={{ color: '#E7C2C2' }} /> +91 88842 54545
                   </a>
                   <span>|</span>
-                  <a href="mailto:info@ycdc.in" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Mail size={13} style={{ color: '#E7C2C2' }} /> info@ycdc.in
+                  <a href="mailto:ycdcmail@yahoo.com" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Mail size={13} style={{ color: '#E7C2C2' }} /> Trivandrum: ycdcmail@yahoo.com
+                  </a>
+                  <span>|</span>
+                  <a href="mailto:care.ycdcblr@gmail.com" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Mail size={13} style={{ color: '#E7C2C2' }} /> Bangalore: care.ycdcblr@gmail.com
                   </a>
                 </div>
 

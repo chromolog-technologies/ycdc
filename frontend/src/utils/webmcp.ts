@@ -63,18 +63,19 @@ export function registerWebMcpTools(): void {
         properties: {},
       },
       execute: () => ({
-        email: 'info@ycdc.in',
         clinics: [
           {
             name: 'YCDC — Pattom, Thiruvananthapuram',
             accreditation: 'NABH Accredited & ISO 9001:2015',
             address: 'Opp. Vydyuthi Bhavan, Pattom, Thiruvananthapuram, Kerala 695004',
+            email: 'ycdcmail@yahoo.com',
             phone: '0471 2554545 / 2444315 / 4248545 / 4252545',
             hours: 'Mon–Sat: 9:00 AM–7:00 PM; Sun: 9:00 AM–2:00 PM',
           },
           {
             name: 'YCDC — Whitefield, Bengaluru',
             address: '2nd Floor, ACE Odyssey, Doddanekkundi Industrial Area, Graphite India Main Road, Mahadevapura, Bengaluru, Karnataka 560048',
+            email: 'care.ycdcblr@gmail.com',
             phone: '+91 88842 54545',
             hours: 'Mon–Sat: 9:00 AM–7:00 PM; Sun: 9:00 AM–2:00 PM',
           },

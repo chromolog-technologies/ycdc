@@ -6,7 +6,7 @@ const appContextValue: AppContextValue = {
   fullName: 'Yogiraj Centre for Dermatology & Cosmetology',
   phone: '+918884254545',
   whatsapp: '+918884254545',
-  email: 'info@ycdc.in',
+  email: 'care.ycdcblr@gmail.com',
   workingHours: 'Mon - Sat: 9:00 AM - 7:00 PM (Sunday: Open till 2:00 PM)',
   branches: [
     {

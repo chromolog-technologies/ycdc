@@ -25,7 +25,8 @@
 
 ## Contact & Links
 
-- Email: [info@ycdc.in](mailto:info@ycdc.in)
+- Email (Trivandrum): [ycdcmail@yahoo.com](mailto:ycdcmail@yahoo.com)
+- Email (Bangalore): [care.ycdcblr@gmail.com](mailto:care.ycdcblr@gmail.com)
 - [About Us](https://ycdc.in/about-us)
 - [Treatments](https://ycdc.in/treatments)
 - [Our Team](https://ycdc.in/our-team)
