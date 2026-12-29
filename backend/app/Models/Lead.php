@@ -28,8 +28,6 @@ class Lead extends Model
         'Contacted',
         'Follow-up',
         'Appointment Given',
-        'Confirmed',
-        'Converted',
         'Not Interested',
         'Closed',
     ];

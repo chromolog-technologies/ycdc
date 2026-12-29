@@ -37,7 +37,7 @@ class LeadCrudController extends Controller
         if ($followUpDue === 'today') {
             $query->whereNotNull('follow_up_date')
                 ->whereDate('follow_up_date', '<=', now()->toDateString())
-                ->whereNotIn('status', ['Converted', 'Not Interested', 'Closed']);
+                ->whereNotIn('status', ['Not Interested', 'Closed']);
         }
         if ($search !== '') {
             $like = '%' . $search . '%';
@@ -73,7 +73,7 @@ class LeadCrudController extends Controller
         }
 
         $updates = ['status' => $request->status];
-        if (in_array($request->status, ['Contacted', 'Follow-up', 'Appointment Given', 'Confirmed', 'Converted'], true)) {
+        if (in_array($request->status, ['Contacted', 'Follow-up', 'Appointment Given'], true)) {
             $updates['last_contacted_at'] = now();
         }
 

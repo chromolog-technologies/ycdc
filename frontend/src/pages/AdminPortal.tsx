@@ -33,6 +33,9 @@ import api from '../lib/api';
 import { backendAssetUrl } from '../config';
 import { playAlertSound } from '../utils/alertSound';
 
+// Keep in step with Lead::STATUSES in the backend
+const LEAD_STATUSES = ['Pending', 'Contacted', 'Follow-up', 'Appointment Given', 'Not Interested', 'Closed'];
+
 export default function AdminPortal() {
   const navigate = useNavigate();
   const [token, setToken] = useState<string | null>(localStorage.getItem('ycdc_admin_token'));
@@ -337,7 +340,7 @@ export default function AdminPortal() {
     if (status === 'Pending') return { backgroundColor: '#fef3c7', color: '#b45309' };
     if (status === 'Contacted') return { backgroundColor: '#dbeafe', color: '#1d4ed8' };
     if (status === 'Follow-up') return { backgroundColor: '#ede9fe', color: '#6d28d9' };
-    if (status === 'Appointment Given' || status === 'Confirmed' || status === 'Converted') return { backgroundColor: '#dcfce7', color: '#15803d' };
+    if (status === 'Appointment Given') return { backgroundColor: '#dcfce7', color: '#15803d' };
     if (status === 'Not Interested') return { backgroundColor: '#fee2e2', color: '#b91c1c' };
     return { backgroundColor: '#f3f4f6', color: '#374151' };
   };
@@ -734,7 +737,7 @@ export default function AdminPortal() {
 
   const todayIso = new Date().toISOString().split('T')[0];
   const isFollowUpDue = (l: any) =>
-    Boolean(l.follow_up_date && l.follow_up_date <= todayIso && !['Converted', 'Not Interested', 'Closed'].includes(l.status));
+    Boolean(l.follow_up_date && l.follow_up_date <= todayIso && !['Not Interested', 'Closed'].includes(l.status));
 
   // Leads Sub-filtering & Search
   const filteredLeads = leads.filter(l => {
@@ -1513,7 +1516,7 @@ export default function AdminPortal() {
                             <div>
                               <label className="form-label">Workflow Status</label>
                               <select name="status" defaultValue="Pending" className="form-select">
-                                {['Pending', 'Contacted', 'Follow-up', 'Appointment Given', 'Confirmed', 'Converted', 'Not Interested', 'Closed'].map((st) => (
+                                {LEAD_STATUSES.map((st) => (
                                   <option key={st} value={st}>{st}</option>
                                 ))}
                               </select>
@@ -1919,7 +1922,7 @@ export default function AdminPortal() {
                             <div>
                               <label className="form-label">Pipeline Status</label>
                               <select name="status" defaultValue={currentAppointment?.status || 'Pending'} className="form-select">
-                                {['Pending', 'Contacted', 'Follow-up', 'Appointment Given', 'Confirmed', 'Converted', 'Not Interested', 'Closed'].map((st) => (
+                                {LEAD_STATUSES.map((st) => (
                                   <option key={st} value={st}>{st}</option>
                                 ))}
                               </select>
@@ -2047,7 +2050,7 @@ export default function AdminPortal() {
                           </select>
                           <select value={crmStatusFilter} onChange={(e) => setCrmStatusFilter(e.target.value)} className="form-select" style={{ width: 'auto', padding: '7px 10px', fontSize: '0.82rem' }}>
                             <option value="All">All Statuses</option>
-                            {['Pending', 'Contacted', 'Follow-up', 'Appointment Given', 'Confirmed', 'Converted', 'Not Interested', 'Closed'].map((st) => (
+                            {LEAD_STATUSES.map((st) => (
                               <option key={st} value={st}>{st}</option>
                             ))}
                           </select>
@@ -2198,7 +2201,7 @@ export default function AdminPortal() {
                                 <div>
                                   <label style={{ fontSize: '0.78rem', fontWeight: 'bold', color: 'var(--plum-900)', display: 'block', marginBottom: '6px' }}>CRM Status</label>
                                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                                    {['Pending', 'Contacted', 'Follow-up', 'Appointment Given', 'Confirmed', 'Converted', 'Not Interested', 'Closed'].map((s) => (
+                                    {LEAD_STATUSES.map((s) => (
                                       <button
                                         key={s}
                                         onClick={() => updateLeadStatus(selectedLead.id, s)}
@@ -3558,8 +3561,8 @@ export default function AdminPortal() {
                       <strong style={{ color: 'var(--plum-900)', fontSize: '1rem' }}>👤 {appt.patient_name}</strong>
                       <span style={{
                         fontSize: '0.65rem', padding: '2px 8px', borderRadius: '10px', fontWeight: 'bold',
-                        backgroundColor: appt.status === 'Pending' ? '#fef3c7' : appt.status === 'Contacted' ? '#dbeafe' : appt.status === 'Confirmed' ? '#dcfce7' : '#f3f4f6',
-                        color: appt.status === 'Pending' ? '#b45309' : appt.status === 'Contacted' ? '#1d4ed8' : appt.status === 'Confirmed' ? '#15803d' : '#374151',
+                        backgroundColor: appt.status === 'Pending' ? '#fef3c7' : appt.status === 'Contacted' ? '#dbeafe' : appt.status === 'Appointment Given' ? '#dcfce7' : '#f3f4f6',
+                        color: appt.status === 'Pending' ? '#b45309' : appt.status === 'Contacted' ? '#1d4ed8' : appt.status === 'Appointment Given' ? '#15803d' : '#374151',
                       }}>{appt.status}</span>
                     </div>
                     
@@ -3570,7 +3573,7 @@ export default function AdminPortal() {
                       <div>🩺 Doctor: <span style={{ color: 'var(--charcoal)' }}>{appt.doctor_requested || 'Not specified'}</span></div>
                       <div>⚙️ Service: <span style={{ color: 'var(--charcoal)' }}>{appt.service_requested || 'General Consultation'}</span></div>
                       <div>⏱️ Time Selected: <span style={{ color: 'var(--plum-800)', fontWeight: 'bold' }}>{appt.preferred_time || 'Flexible'}</span></div>
-                      <div>⚠️ Consultation Status: <strong style={{ color: appt.status === 'Confirmed' ? '#15803d' : '#b45309' }}>{appt.status === 'Confirmed' ? 'Checked & Confirmed (Time Slot Booked)' : 'Pending Branch Confirmation'}</strong></div>
+                      <div>⚠️ Consultation Status: <strong style={{ color: appt.status === 'Appointment Given' ? '#15803d' : '#b45309' }}>{appt.status === 'Appointment Given' ? 'Appointment Given (Time Slot Booked)' : 'Pending Branch Confirmation'}</strong></div>
                       
                       <div style={{ marginTop: '8px', padding: '8px', backgroundColor: 'rgba(92, 26, 68, 0.05)', borderRadius: '4px', borderLeft: '3px solid var(--plum-800)' }}>
                         <div style={{ fontWeight: 'bold', fontSize: '0.75rem', color: 'var(--plum-900)' }}>📩 Email Notification Reminder Schedule</div>

@@ -1217,7 +1217,7 @@ class ClinicSeeder extends Seeder
                 'concern_type' => 'Hair & Scalp',
                 'medical_history' => 'Experiencing severe hair thinning on the crown for the past 6 months.',
                 'photo_attached' => null,
-                'status' => 'Confirmed',
+                'status' => 'Appointment Given',
                 'type' => 'Appointment',
                 'notes' => 'Confirmed slot, patient notified.'
             ],
