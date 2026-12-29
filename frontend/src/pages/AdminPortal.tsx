@@ -32,21 +32,11 @@ import StaffAccounts from '../components/StaffAccounts';
 import api from '../lib/api';
 import { backendAssetUrl } from '../config';
 import { playAlertSound } from '../utils/alertSound';
+import { TIME_SLOTS, formatSlot } from '../utils/appointments';
+import AppointmentsReport from '../components/AppointmentsReport';
 
 // Keep in step with Lead::STATUSES in the backend
 const LEAD_STATUSES = ['Pending', 'Contacted', 'Follow-up', 'Appointment Given', 'Not Interested', 'Closed'];
-
-// Half-hour slots from 08:00 AM to 07:30 PM
-const TIME_SLOTS = Array.from({ length: 24 }, (_, i) => {
-  const hour = 8 + Math.floor(i / 2);
-  return `${String(hour % 12 || 12).padStart(2, '0')}:${i % 2 ? '30' : '00'} ${hour < 12 ? 'AM' : 'PM'}`;
-});
-
-// e.g. "Wed, 30 Dec 2026, 05:30 PM"
-const formatSlot = (date: string, time?: string | null) => {
-  const day = new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
-  return time ? `${day}, ${time}` : day;
-};
 
 // Day a lead sits on in the calendar: the slot staff gave, otherwise the day the patient asked for
 const calendarDate = (lead: any): string | null =>
@@ -1589,6 +1579,7 @@ export default function AdminPortal() {
                         </div>
 
                         {/* Lead CRM Pipeline KPI Cards Grid */}
+                        <h4 style={{ fontSize: '1rem', fontWeight: 'bold', color: 'var(--plum-900)', margin: '0 0 12px' }}>Leads</h4>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: '12px', marginBottom: '20px' }}>
                           <div className="glass" onClick={() => { setActiveTab('crm'); setSubCrmTab('all'); setCrmTempFilter('All'); setCrmStatusFilter('All'); setCrmFollowUpOnly(false); }} style={{ padding: '14px 16px', borderRadius: '8px', borderLeft: '4px solid var(--plum-800)', cursor: 'pointer' }}>
                             <div style={{ fontSize: '0.68rem', fontWeight: 'bold', color: 'var(--muted-charcoal)', textTransform: 'uppercase' }}>Total Leads</div>
@@ -1637,7 +1628,13 @@ export default function AdminPortal() {
                           </div>
                         </div>
 
+                        <AppointmentsReport
+                          leads={leads}
+                          onManage={(l) => { resetAllForms(); setActiveTab('crm'); setSubCrmTab('all'); selectLeadForCrm(l); }}
+                        />
+
                         {/* Charts Grid */}
+                        <h4 style={{ fontSize: '1rem', fontWeight: 'bold', color: 'var(--plum-900)', margin: '0 0 12px' }}>Lead Reports</h4>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '30px', marginBottom: '40px' }}>
                           <div className="glass" style={{ padding: '24px', borderRadius: '8px', border: '1px solid var(--silk-200)' }}>
                             <div style={{ fontSize: '0.9rem', fontWeight: 'bold', color: 'var(--plum-900)', marginBottom: '20px' }}>Enquiry Channel Distribution</div>
