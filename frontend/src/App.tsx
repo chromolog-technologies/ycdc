@@ -865,8 +865,12 @@ function AppContent() {
                     <MapPin size={13} style={{ color: '#E7C2C2' }} /> Whitefield, Bengaluru &amp; Pattom, Trivandrum
                   </span>
                   <span>|</span>
+                  <a href="tel:+919895350049" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Phone size={13} style={{ color: '#E7C2C2' }} /> Trivandrum: +91 98953 50049
+                  </a>
+                  <span>|</span>
                   <a href="tel:+918884254545" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Phone size={13} style={{ color: '#E7C2C2' }} /> +91 88842 54545
+                    <Phone size={13} style={{ color: '#E7C2C2' }} /> Bangalore: +91 88842 54545
                   </a>
                   <span>|</span>
                   <a href="mailto:ycdcmail@yahoo.com" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
