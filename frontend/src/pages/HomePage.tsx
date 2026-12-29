@@ -19,6 +19,7 @@ import {
   Award
 } from 'lucide-react';
 import ConsultationForm from '../components/ConsultationForm';
+import WhatsAppButton from '../components/WhatsAppButton';
 import useScrollReveal from '../hooks/useScrollReveal';
 import { API_BASE_URL, backendAssetUrl } from '../config';
 import type { PageId } from '../types/navigation';
@@ -1464,6 +1465,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <span>Call Trivandrum</span>
                 </a>
               </div>
+              <WhatsAppButton branch="trivandrum" label="Trivandrum" />
             </div>
 
             {/* Center 2: Whitefield, Bangalore */}
@@ -1515,6 +1517,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <span>Call Whitefield</span>
                 </a>
               </div>
+              <WhatsAppButton branch="bangalore" label="Bangalore" />
             </div>
           </div>
         </div>
