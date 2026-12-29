@@ -1487,8 +1487,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="facility-meta-group">
                   <div className="facility-meta-label">Telephone Inquiries</div>
                   <div className="facility-meta-val">
-                    <a href="tel:+917593864264" style={{ color: 'inherit', textDecoration: 'none', fontWeight: 600 }}>
-                      +91 75938 64264
+                    <a href="tel:+918884254545" style={{ color: 'inherit', textDecoration: 'none', fontWeight: 600 }}>
+                      +91 88842 54545
                     </a>
                   </div>
                 </div>
@@ -1505,7 +1505,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <span>Open Maps</span>
                 </a>
                 <a
-                  href="tel:+917593864264"
+                  href="tel:+918884254545"
                   className="btn-facility-book"
                 >
                   <Phone size={14} />

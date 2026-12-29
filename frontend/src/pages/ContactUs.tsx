@@ -306,7 +306,7 @@ export default function ContactUs() {
                 </div>
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <Phone size={18} style={{ color: '#536B4C', flexShrink: 0 }} />
-                  <a href="tel:+917593864264" style={{ color: '#536B4C', fontWeight: 'bold' }}>+91 75938 64264</a>
+                  <a href="tel:+918884254545" style={{ color: '#536B4C', fontWeight: 'bold' }}>+91 88842 54545</a>
                 </div>
                 <div style={{ display: 'flex', gap: '12px' }}>
                   <Mail size={18} style={{ color: '#536B4C', flexShrink: 0 }} />

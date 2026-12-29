@@ -75,7 +75,7 @@ export function registerWebMcpTools(): void {
           {
             name: 'YCDC — Whitefield, Bengaluru',
             address: '4th Floor, Premium Square, Whitefield Main Road, Near ITPL, Bengaluru, Karnataka 560066',
-            phone: '+91 75938 64264',
+            phone: '+91 88842 54545',
             hours: 'Mon–Sat: 9:00 AM–7:00 PM; Sun: 9:00 AM–2:00 PM',
           },
         ],

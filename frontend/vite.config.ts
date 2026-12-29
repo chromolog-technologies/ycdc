@@ -28,7 +28,7 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
         description:
           'NABH accredited (Trivandrum) and ISO 9001:2015 certified clinical and cosmetic dermatology institution providing evidence-based skin, hair, and laser therapies since 1980 under Dr. K. Yogiraj.',
         foundingDate: '1980',
-        telephone: '+91-75938-64264',
+        telephone: '+91-88842-54545',
         email: 'info@ycdc.in',
         medicalSpecialty: ['Dermatology', 'Cosmetic Dermatology', 'Trichology'],
         sameAs: [
@@ -52,7 +52,7 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
           },
           {
             '@type': 'ContactPoint',
-            telephone: '+91-75938-64264',
+            telephone: '+91-88842-54545',
             contactType: 'appointments',
             areaServed: 'IN',
             availableLanguage: ['English', 'Kannada', 'Hindi', 'Malayalam'],
@@ -90,7 +90,7 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
           {
             '@type': 'MedicalClinic',
             name: 'YCDC — Whitefield, Bengaluru',
-            telephone: '+91-75938-64264',
+            telephone: '+91-88842-54545',
             email: 'info@ycdc.in',
             address: {
               '@type': 'PostalAddress',
@@ -181,7 +181,7 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
 ## Clinical Centres & Contact
 
 - **Pattom, Thiruvananthapuram (NABH Accredited):** Marappalam Road, Opposite IndusInd Bank, Pattom, Thiruvananthapuram, Kerala 695004 — Tel: +91 471 310 0707 — Mon–Sat 9:00 AM–7:00 PM, Sun 9:00 AM–2:00 PM.
-- **Whitefield, Bengaluru:** 4th Floor, Premium Square, Whitefield Main Road, Near ITPL, Bengaluru, Karnataka 560066 — Tel: +91 75938 64264 — Mon–Sat 9:00 AM–7:00 PM, Sun 9:00 AM–2:00 PM.
+- **Whitefield, Bengaluru:** 4th Floor, Premium Square, Whitefield Main Road, Near ITPL, Bengaluru, Karnataka 560066 — Tel: +91 88842 54545 — Mon–Sat 9:00 AM–7:00 PM, Sun 9:00 AM–2:00 PM.
 - **Email:** info@ycdc.in
 
 ## Machine-Readable Resources
@@ -214,7 +214,7 @@ function siteMeta(siteUrl: string, gaId?: string): Plugin {
 
 ### Whitefield, Bengaluru
 - Address: 4th Floor, Premium Square, Whitefield Main Road, Near ITPL, Bengaluru, Karnataka 560066
-- Phone: [+91 75938 64264](tel:+917593864264)
+- Phone: [+91 88842 54545](tel:+918884254545)
 - Hours: Mon–Sat 9:00 AM–7:00 PM, Sunday 9:00 AM–2:00 PM
 
 ## Contact & Links

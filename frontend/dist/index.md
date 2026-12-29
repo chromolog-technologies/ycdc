@@ -18,7 +18,7 @@
 
 ### Whitefield, Bengaluru
 - Address: 4th Floor, Premium Square, Whitefield Main Road, Near ITPL, Bengaluru, Karnataka 560066
-- Phone: [+91 75938 64264](tel:+917593864264)
+- Phone: [+91 88842 54545](tel:+918884254545)
 - Hours: Mon–Sat 9:00 AM–7:00 PM, Sunday 9:00 AM–2:00 PM
 
 ## Contact & Links

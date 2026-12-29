@@ -4,7 +4,7 @@ import type { AppContextValue } from '../types';
 const appContextValue: AppContextValue = {
   brandName: 'YCDC',
   fullName: 'Yogiraj Centre for Dermatology & Cosmetology',
-  phone: '+917593864264',
+  phone: '+918884254545',
   whatsapp: '+918884254545',
   email: 'info@ycdc.in',
   workingHours: 'Mon - Sat: 9:00 AM - 7:00 PM (Sunday: Open till 2:00 PM)',

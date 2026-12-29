@@ -574,7 +574,7 @@ function AppContent() {
                   {/* Branch Hotline Quick Call Buttons */}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
                     <a
-                      href="tel:+917593864264"
+                      href="tel:+918884254545"
                       style={{
                         padding: '10px 12px',
                         backgroundColor: '#FFFFFF',
@@ -591,7 +591,7 @@ function AppContent() {
                       <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#536B4C' }}>Pattom Clinic</span>
                     </a>
                     <a
-                      href="tel:+917593864264"
+                      href="tel:+918884254545"
                       style={{
                         padding: '10px 12px',
                         backgroundColor: '#FFFFFF',
@@ -870,8 +870,8 @@ function AppContent() {
                     <MapPin size={13} style={{ color: '#E7C2C2' }} /> Whitefield, Bengaluru &amp; Pattom, Trivandrum
                   </span>
                   <span>|</span>
-                  <a href="tel:+917593864264" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Phone size={13} style={{ color: '#E7C2C2' }} /> +91 75938 64264
+                  <a href="tel:+918884254545" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Phone size={13} style={{ color: '#E7C2C2' }} /> +91 88842 54545
                   </a>
                   <span>|</span>
                   <a href="mailto:info@ycdc.in" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -949,7 +949,7 @@ function AppContent() {
           {/* Mobile Bottom Quick-Action Bar (< 768px) */}
           <div className="mobile-bottom-quickbar">
             <a 
-              href="tel:+917593864264" 
+              href="tel:+918884254545" 
               className="mobile-quick-btn mobile-call-btn"
               aria-label="Call YCDC Clinic"
               title="Call YCDC Clinic"
