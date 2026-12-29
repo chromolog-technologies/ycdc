@@ -34,7 +34,7 @@ import StaffAccounts from '../components/StaffAccounts';
 import api from '../lib/api';
 import { backendAssetUrl } from '../config';
 import { playAlertSound } from '../utils/alertSound';
-import { TIME_SLOTS, formatSlot } from '../utils/appointments';
+import { NOT_RECORDED, TIME_SLOTS, formatGivenAt, formatSlot } from '../utils/appointments';
 import AppointmentsReport from '../components/AppointmentsReport';
 import AppointmentSlotEditor from '../components/AppointmentSlotEditor';
 
@@ -2200,6 +2200,15 @@ export default function AdminPortal() {
                                         <td style={{ padding: '6px 0', color: '#15803d', fontWeight: 'bold' }}>{formatSlot(selectedLead.appointment_date, selectedLead.appointment_time)}</td>
                                       </tr>
                                     )}
+                                    {selectedLead.appointment_date && (
+                                      <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
+                                        <td style={{ padding: '6px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Given By</td>
+                                        <td style={{ padding: '6px 0', color: 'var(--charcoal)' }}>
+                                          {selectedLead.appointment_given_by || NOT_RECORDED}
+                                          {selectedLead.appointment_given_at ? ` (${formatGivenAt(selectedLead.appointment_given_at)})` : ''}
+                                        </td>
+                                      </tr>
+                                    )}
                                     {selectedLead.medical_history && (
                                       <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
                                         <td style={{ padding: '6px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Patient Notes</td>
@@ -3643,6 +3652,7 @@ export default function AdminPortal() {
                       <div>🩺 Doctor: <span style={{ color: 'var(--charcoal)' }}>{appt.doctor_requested || 'Not specified'}</span></div>
                       <div>⚙️ Service: <span style={{ color: 'var(--charcoal)' }}>{appt.service_requested || 'General Consultation'}</span></div>
                       <div>⏱️ {appt.appointment_date ? 'Time Given' : 'Time Requested'}: <span style={{ color: 'var(--plum-800)', fontWeight: 'bold' }}>{(appt.appointment_date ? appt.appointment_time : appt.preferred_time) || 'Flexible'}</span></div>
+                      {appt.appointment_date && <div>🧑‍💼 Given By: <span style={{ color: 'var(--charcoal)', fontWeight: 'bold' }}>{appt.appointment_given_by || NOT_RECORDED}</span></div>}
                       <div>⚠️ Consultation Status: <strong style={{ color: appt.status === 'Appointment Given' ? '#15803d' : '#b45309' }}>{appt.status === 'Appointment Given' ? 'Appointment Given (Time Slot Booked)' : 'Pending Branch Confirmation'}</strong></div>
                       
                       <div>

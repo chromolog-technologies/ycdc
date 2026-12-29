@@ -46,6 +46,7 @@ class Lead extends Model
         'follow_up_date' => 'date:Y-m-d',
         'appointment_date' => 'date:Y-m-d',
         'last_contacted_at' => 'datetime',
+        'appointment_given_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -55,7 +56,28 @@ class Lead extends Model
             if ($lead->isDirty('branch') || !$lead->branch_code) {
                 $lead->branch_code = static::branchCodeFor($lead->branch);
             }
+
+            $lead->recordWhoGaveAppointment();
         });
+    }
+
+    /**
+     * Keep the name of the staff member who gave the appointment, or last changed its date or time.
+     */
+    private function recordWhoGaveAppointment(): void
+    {
+        $given = $this->status === 'Appointment Given';
+
+        if (!$given && !$this->appointment_date) {
+            // Leave the columns alone when there is nothing to clear, as with every new website booking
+            if ($this->appointment_given_at) {
+                $this->appointment_given_by = null;
+                $this->appointment_given_at = null;
+            }
+        } elseif ($this->isDirty(['appointment_date', 'appointment_time']) || ($given && $this->isDirty('status'))) {
+            $this->appointment_given_by = auth()->user()?->name;
+            $this->appointment_given_at = now();
+        }
     }
 
     /**

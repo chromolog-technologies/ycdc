@@ -9,3 +9,10 @@ export const formatSlot = (date: string, time?: string | null) => {
   const day = new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
   return time ? `${day}, ${time}` : day;
 };
+
+/** Shown for appointments given before the staff name was saved */
+export const NOT_RECORDED = 'Not recorded';
+
+/** When staff gave the appointment, e.g. "29 Dec, 02:15 pm" */
+export const formatGivenAt = (timestamp: string) =>
+  new Date(timestamp).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
