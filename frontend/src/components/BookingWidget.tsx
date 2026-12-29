@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { 
   MapPin, 
   Calendar as CalendarIcon,
+  Clock,
   Sparkles, 
   Check, 
   ChevronRight, 
@@ -50,6 +51,17 @@ const CATEGORIES = CATEGORY_DEFINITIONS.map((cat) => ({
     }))
 }));
 
+/** Half-hour slots within clinic hours: Mon - Sat 8 AM - 8 PM, Sun 9 AM - 2 PM. Same labels as the admin panel. */
+const getTimeSlots = (date: string): string[] => {
+  const isSunday = date !== '' && new Date(`${date}T00:00:00`).getDay() === 0;
+  const [open, close] = isSunday ? [9, 14] : [8, 20];
+  return Array.from({ length: (close - open) * 2 }, (_, i) => {
+    const hour = open + Math.floor(i / 2);
+    const minutes = i % 2 ? '30' : '00';
+    return `${String(hour % 12 || 12).padStart(2, '0')}:${minutes} ${hour < 12 ? 'AM' : 'PM'}`;
+  });
+};
+
 const ALL_SERVICES = CATEGORIES.flatMap((c) => c.services);
 
 export default function BookingWidget({ onClose, initialBranch, initialCategory, initialService }: BookingWidgetProps) {
@@ -60,6 +72,7 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
     category,
     service,
     date,
+    time,
     patientName,
     patientPhone,
     patientEmail,
@@ -145,6 +158,10 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
       alert('Please select a preferred date.');
       return;
     }
+    if (!time) {
+      alert('Please select a preferred time.');
+      return;
+    }
     if (!patientName.trim() || !patientPhone.trim() || patientPhone.length < 10) {
       alert('Please fill out patient name and a valid phone number.');
       return;
@@ -165,7 +182,7 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
         type: 'Appointment',
         service_requested: servName,
         preferred_date: date,
-        preferred_time: 'Flexible',
+        preferred_time: time,
         medical_history: patientNotes
       })
     })
@@ -212,8 +229,8 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
           }}>
             <UserCheck size={36} />
           </div>
-          <h3 style={{ fontSize: '2rem', color: 'var(--plum-900)' }}>Appointment Confirmed</h3>
-          <p style={{ color: 'var(--muted-charcoal)', marginTop: '8px' }}>Your premium consultation slot has been reserved.</p>
+          <h3 style={{ fontSize: '2rem', color: 'var(--plum-900)' }}>Request Received</h3>
+          <p style={{ color: 'var(--muted-charcoal)', marginTop: '8px' }}>Thank you! Our team will get back to you soon to confirm your appointment.</p>
         </div>
 
         {/* Elegant Receipt */}
@@ -226,36 +243,40 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
           marginBottom: '30px',
           boxShadow: 'var(--shadow-sm)'
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f0edf0', paddingBottom: '12px', marginBottom: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', borderBottom: '1px solid #f0edf0', paddingBottom: '12px', marginBottom: '16px' }}>
             <div>
               <span style={{ fontSize: '0.8rem', color: 'var(--muted-charcoal)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Receipt ID</span>
               <h5 style={{ fontSize: '1.1rem', fontWeight: 'bold', color: 'var(--plum-900)' }}>{bookingId}</h5>
             </div>
             <div style={{ textAlign: 'right' }}>
               <span style={{ fontSize: '0.8rem', color: 'var(--muted-charcoal)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Status</span>
-              <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: 'green', display: 'flex', alignItems: 'center', gap: '4px', justifyContent: 'flex-end' }}>
-                <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'green', display: 'inline-block' }}></span>
-                CONFIRMED
+              <div style={{ fontSize: '0.85rem', fontWeight: 'bold', color: '#8A6A1F', display: 'flex', alignItems: 'center', gap: '4px', justifyContent: 'flex-end' }}>
+                <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#B8862D', display: 'inline-block', flexShrink: 0 }}></span>
+                We will get back to you soon
               </div>
             </div>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--muted-charcoal)', fontSize: '0.9rem' }}>Patient Name</span>
-              <span style={{ fontWeight: '500', color: 'var(--charcoal)' }}>{patientName}</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
+              <span style={{ color: 'var(--muted-charcoal)', fontSize: '0.9rem', flexShrink: 0 }}>Patient Name</span>
+              <span style={{ fontWeight: '500', color: 'var(--charcoal)', textAlign: 'right' }}>{patientName}</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--muted-charcoal)', fontSize: '0.9rem' }}>Branch Clinic</span>
-              <span style={{ fontWeight: '500', color: 'var(--charcoal)' }}>{branchDetail?.name}</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
+              <span style={{ color: 'var(--muted-charcoal)', fontSize: '0.9rem', flexShrink: 0 }}>Branch Clinic</span>
+              <span style={{ fontWeight: '500', color: 'var(--charcoal)', textAlign: 'right' }}>{branchDetail?.name}</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--muted-charcoal)', fontSize: '0.9rem' }}>Treatment</span>
-              <span style={{ fontWeight: '500', color: 'var(--charcoal)' }}>{selectedService?.name}</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
+              <span style={{ color: 'var(--muted-charcoal)', fontSize: '0.9rem', flexShrink: 0 }}>Treatment</span>
+              <span style={{ fontWeight: '500', color: 'var(--charcoal)', textAlign: 'right' }}>{selectedService?.name}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #f0edf0', paddingTop: '12px', marginTop: '4px' }}>
               <span style={{ color: 'var(--muted-charcoal)', fontSize: '0.9rem' }}>Preferred Date</span>
               <span style={{ fontWeight: '600', color: 'var(--plum-800)' }}>{date}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
+              <span style={{ color: 'var(--muted-charcoal)', fontSize: '0.9rem', flexShrink: 0 }}>Preferred Time</span>
+              <span style={{ fontWeight: '600', color: 'var(--plum-800)' }}>{time}</span>
             </div>
           </div>
         </div>
@@ -263,7 +284,7 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
           <button 
             onClick={() => {
-              const text = `Hi, I just booked an appointment at YCDC. Receipt ID: ${bookingId}. Name: ${patientName}. Branch: ${branchDetail?.name}. Service: ${selectedService?.name}. Preferred Date: ${date}. Please confirm.`;
+              const text = `Hi, I just requested an appointment at YCDC. Receipt ID: ${bookingId}. Name: ${patientName}. Branch: ${branchDetail?.name}. Service: ${selectedService?.name}. Preferred Date: ${date}. Preferred Time: ${time}. Please confirm.`;
               window.open(branchWhatsAppUrl(branch, text), '_blank');
             }} 
             className="btn btn-accent"
@@ -516,19 +537,47 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
               </div>
             </div>
 
-            <div className="form-group">
-              <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <CalendarIcon size={16} /> Preferred Date
-              </label>
-              <input 
-                type="date" 
-                min={getMinDate()}
-                value={date}
-                onChange={(e) => dispatch(setBookingField({ field: 'date', value: e.target.value }))}
-                className="form-input" 
-                style={{ width: '100%', boxSizing: 'border-box' }}
-                required
-              />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '18px' }}>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label htmlFor="booking-date" className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <CalendarIcon size={16} /> Preferred Date
+                </label>
+                <input 
+                  id="booking-date"
+                  type="date" 
+                  min={getMinDate()}
+                  value={date}
+                  onChange={(e) => {
+                    const nextDate = e.target.value;
+                    dispatch(setBookingField({ field: 'date', value: nextDate }));
+                    // Sunday hours are shorter, so drop a time the new day does not offer
+                    if (time && !getTimeSlots(nextDate).includes(time)) {
+                      dispatch(setBookingField({ field: 'time', value: '' }));
+                    }
+                  }}
+                  className="form-input" 
+                  style={{ width: '100%', boxSizing: 'border-box' }}
+                  required
+                />
+              </div>
+              <div className="form-group" style={{ marginBottom: 0 }}>
+                <label htmlFor="booking-time" className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <Clock size={16} /> Preferred Time
+                </label>
+                <select
+                  id="booking-time"
+                  value={time}
+                  onChange={(e) => dispatch(setBookingField({ field: 'time', value: e.target.value }))}
+                  className="form-select"
+                  style={{ width: '100%', boxSizing: 'border-box' }}
+                  required
+                >
+                  <option value="">Select time</option>
+                  {getTimeSlots(date).map((slot) => (
+                    <option key={slot} value={slot}>{slot}</option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div className="form-group" style={{ marginBottom: 0 }}>
@@ -582,7 +631,7 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
             className="btn btn-primary"
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}
           >
-            {submitting ? 'Confirming...' : 'Confirm Reservation'} <Check size={16} />
+            {submitting ? 'Sending...' : 'Request Appointment'} <Check size={16} />
           </button>
         )}
       </div>

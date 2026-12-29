@@ -11,6 +11,7 @@ export type BookingField =
   | 'service'
   | 'doctor'
   | 'date'
+  | 'time'
   | 'patientName'
   | 'patientPhone'
   | 'patientEmail'
@@ -24,6 +25,7 @@ export type BookingState = {
   service: string;
   doctor: string;
   date: string;
+  time: string;
   patientName: string;
   patientPhone: string;
   patientEmail: string;

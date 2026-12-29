@@ -8,6 +8,7 @@ const initialState: BookingState = {
   service: 'acne-therapy',
   doctor: 'yogiraj',
   date: '',
+  time: '',
   patientName: '',
   patientPhone: '',
   patientEmail: '',
