@@ -34,6 +34,7 @@ import { backendAssetUrl } from '../config';
 import { playAlertSound } from '../utils/alertSound';
 import { TIME_SLOTS, formatSlot } from '../utils/appointments';
 import AppointmentsReport from '../components/AppointmentsReport';
+import AppointmentSlotEditor from '../components/AppointmentSlotEditor';
 
 // Keep in step with Lead::STATUSES in the backend
 const LEAD_STATUSES = ['Pending', 'Contacted', 'Follow-up', 'Appointment Given', 'Not Interested', 'Closed'];
@@ -306,10 +307,11 @@ export default function AdminPortal() {
     }
   };
 
-  const updateLeadCrmField = async (id: number, updates: Record<string, unknown>, msg = 'Lead CRM updated') => {
+  const updateLeadCrmField = async (id: number, updates: Record<string, unknown>, msg = 'Lead CRM updated'): Promise<boolean> => {
     try {
       const res = await leadService.updateLeadCrmAdmin(id, updates);
       const updated = res.data || res;
+      setLeads((prev) => prev.map((l) => (l.id === id ? updated : l)));
       if (selectedLead && selectedLead.id === id) {
         setSelectedLead(updated);
         if (updated.follow_up_date !== undefined) setLeadFollowUpDate(updated.follow_up_date || '');
@@ -319,9 +321,28 @@ export default function AdminPortal() {
       }
       showToastMessage(msg);
       loadAllData();
+      return true;
     } catch (err) {
       console.error(err);
+      alert('Could not save the change. Please try again.');
+      return false;
     }
+  };
+
+  // Move an appointment from the calendar, then follow it to its new day
+  const moveAppointment = async (id: number, date: string, time: string) => {
+    const saved = await updateLeadCrmField(
+      id,
+      { status: 'Appointment Given', appointment_date: date, appointment_time: time },
+      `Appointment given: ${formatSlot(date, time)}`
+    );
+    if (saved) {
+      const [year, month] = date.split('-').map(Number);
+      setCalYear(year);
+      setCalMonth(month - 1);
+      setSelectedCalDate(date);
+    }
+    return saved;
   };
 
   const selectLeadForCrm = (lead: any) => {
@@ -3603,6 +3624,15 @@ export default function AdminPortal() {
                       <div>⏱️ {appt.appointment_date ? 'Time Given' : 'Time Requested'}: <span style={{ color: 'var(--plum-800)', fontWeight: 'bold' }}>{(appt.appointment_date ? appt.appointment_time : appt.preferred_time) || 'Flexible'}</span></div>
                       <div>⚠️ Consultation Status: <strong style={{ color: appt.status === 'Appointment Given' ? '#15803d' : '#b45309' }}>{appt.status === 'Appointment Given' ? 'Appointment Given (Time Slot Booked)' : 'Pending Branch Confirmation'}</strong></div>
                       
+                      <div>
+                        <AppointmentSlotEditor
+                          label={appt.appointment_date ? 'Change Date & Time' : 'Give Appointment'}
+                          initialDate={calendarDate(appt) || ''}
+                          initialTime={appt.appointment_time || appt.preferred_time || ''}
+                          onSave={(date, time) => moveAppointment(appt.id, date, time)}
+                        />
+                      </div>
+
                       <div style={{ marginTop: '8px', padding: '8px', backgroundColor: 'rgba(92, 26, 68, 0.05)', borderRadius: '4px', borderLeft: '3px solid var(--plum-800)' }}>
                         <div style={{ fontWeight: 'bold', fontSize: '0.75rem', color: 'var(--plum-900)' }}>📩 Email Notification Reminder Schedule</div>
                         <div style={{ fontSize: '0.8rem', color: 'var(--charcoal)', marginTop: '2px' }}>{notifTime}</div>
