@@ -25,7 +25,6 @@ import {
 } from '../store/bookingSlice';
 import type { BookingWidgetProps } from '../types';
 import { MOCK_SERVICES } from '../data/treatmentsData';
-import { branchWhatsAppUrl } from '../data/contact';
 
 const BRANCHES = [
   { id: 'trivandrum', name: 'Pattom, Trivandrum', address: 'Opp. Vydyuthi Bhavan, Pattom' },
@@ -289,15 +288,6 @@ export default function BookingWidget({ onClose, initialBranch, initialCategory,
         </div>
 
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'center' }}>
-          <button 
-            onClick={() => {
-              const text = `Hi, I just requested an appointment at YCDC. Receipt ID: ${bookingId}. Name: ${patientName}. Branch: ${branchDetail?.name}. Service: ${selectedService?.name}. Preferred Date: ${date}. Preferred Time: ${time}. Please confirm.`;
-              window.open(branchWhatsAppUrl(branch, text), '_blank');
-            }} 
-            className="btn btn-accent"
-          >
-            Notify via WhatsApp
-          </button>
           {onClose && (
             <button onClick={onClose} className="btn btn-outline" style={{ cursor: 'pointer' }}>
               Close Window
