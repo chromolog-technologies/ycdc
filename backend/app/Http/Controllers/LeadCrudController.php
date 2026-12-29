@@ -105,6 +105,7 @@ class LeadCrudController extends Controller
             'follow_up_date' => 'nullable|date',
             'assigned_to' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
+            ...$this->appointmentRules(),
         ]);
 
         if ($validator->fails()) {
@@ -195,10 +196,20 @@ class LeadCrudController extends Controller
             'doctor_requested' => 'nullable|string|max:255',
             'preferred_date' => 'nullable|string|max:255',
             'preferred_time' => 'nullable|string|max:255',
+            ...$this->appointmentRules(),
             'concern_type' => 'nullable|string|max:255',
             'medical_history' => 'nullable|string',
             'notes' => 'nullable|string',
             'status' => ['required', 'string', Rule::in(Lead::STATUSES)],
+        ];
+    }
+
+    // The slot staff gave the patient; a date always needs a time, e.g. 2026-12-30 and 05:30 PM
+    private function appointmentRules(): array
+    {
+        return [
+            'appointment_date' => 'nullable|date_format:Y-m-d',
+            'appointment_time' => 'nullable|required_with:appointment_date|date_format:h:i A',
         ];
     }
 

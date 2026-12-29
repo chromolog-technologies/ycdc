@@ -36,6 +36,22 @@ import { playAlertSound } from '../utils/alertSound';
 // Keep in step with Lead::STATUSES in the backend
 const LEAD_STATUSES = ['Pending', 'Contacted', 'Follow-up', 'Appointment Given', 'Not Interested', 'Closed'];
 
+// Half-hour slots from 08:00 AM to 07:30 PM
+const TIME_SLOTS = Array.from({ length: 24 }, (_, i) => {
+  const hour = 8 + Math.floor(i / 2);
+  return `${String(hour % 12 || 12).padStart(2, '0')}:${i % 2 ? '30' : '00'} ${hour < 12 ? 'AM' : 'PM'}`;
+});
+
+// e.g. "Wed, 30 Dec 2026, 05:30 PM"
+const formatSlot = (date: string, time?: string | null) => {
+  const day = new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  return time ? `${day}, ${time}` : day;
+};
+
+// Day a lead sits on in the calendar: the slot staff gave, otherwise the day the patient asked for
+const calendarDate = (lead: any): string | null =>
+  lead.appointment_date || (lead.type === 'Appointment' ? lead.preferred_date : null);
+
 export default function AdminPortal() {
   const navigate = useNavigate();
   const [token, setToken] = useState<string | null>(localStorage.getItem('ycdc_admin_token'));
@@ -80,6 +96,9 @@ export default function AdminPortal() {
   const [toast, setToast] = useState<string | null>(null);
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
   const [leadNotes, setLeadNotes] = useState('');
+  const [showSlotForm, setShowSlotForm] = useState(false);
+  const [slotDate, setSlotDate] = useState('');
+  const [slotTime, setSlotTime] = useState('');
 
   // Calendar Year & Month (0-indexed)
   const [calYear, setCalYear] = useState(new Date().getFullYear());
@@ -322,6 +341,22 @@ export default function AdminPortal() {
     setLeadAssignedTo(lead.assigned_to || '');
     setLeadSource(lead.source || 'Website');
     setLeadTemperature(lead.temperature || 'Warm');
+    // Start from the slot already given, or else the one the patient asked for
+    setShowSlotForm(lead.status === 'Appointment Given');
+    setSlotDate(lead.appointment_date || lead.preferred_date || '');
+    setSlotTime([lead.appointment_time, lead.preferred_time].find((t) => TIME_SLOTS.includes(t)) || '');
+  };
+
+  const saveAppointmentSlot = () => {
+    if (!slotDate || !slotTime) {
+      alert('Please choose the appointment date and time.');
+      return;
+    }
+    void updateLeadCrmField(
+      selectedLead.id,
+      { status: 'Appointment Given', appointment_date: slotDate, appointment_time: slotTime },
+      `Appointment given: ${formatSlot(slotDate, slotTime)}`
+    );
   };
 
   const getWhatsAppHref = (phone: string) => {
@@ -686,6 +721,14 @@ export default function AdminPortal() {
     const fd = new FormData(e.currentTarget);
     // The CRM and dashboard forms show different fields; keep the saved value of any field not on the form
     const fieldOrSaved = (name: string) => (fd.has(name) ? fd.get(name) : currentAppointment?.[name] ?? null);
+    // The dashboard form has a single date and time, which is the slot given when that status is chosen
+    const given = fd.get('status') === 'Appointment Given';
+    const appointmentDate = fd.has('appointment_date') ? fd.get('appointment_date') : given ? fd.get('preferred_date') : null;
+    const appointmentTime = fd.has('appointment_time') ? fd.get('appointment_time') : given ? fd.get('preferred_time') : null;
+    if ((given || appointmentDate || appointmentTime) && !(appointmentDate && TIME_SLOTS.includes(String(appointmentTime)))) {
+      alert('Please choose the appointment date and time.');
+      return;
+    }
     const payload = {
       patient_name: fd.get('patient_name'),
       patient_phone: fd.get('patient_phone'),
@@ -700,6 +743,8 @@ export default function AdminPortal() {
       doctor_requested: fieldOrSaved('doctor_requested'),
       preferred_date: fieldOrSaved('preferred_date'),
       preferred_time: fieldOrSaved('preferred_time'),
+      appointment_date: appointmentDate || null,
+      appointment_time: appointmentTime || null,
       concern_type: fieldOrSaved('concern_type'),
       medical_history: fd.get('medical_history'),
       notes: fd.get('notes'),
@@ -717,7 +762,7 @@ export default function AdminPortal() {
       setShowAppointmentModal(false);
       loadAllData();
       if (selectedLead && selectedLead.id === currentAppointment?.id) {
-        setSelectedLead(data.data || data.lead);
+        selectLeadForCrm(data.data || data.lead);
       }
     } catch (err: any) {
       console.error(err);
@@ -861,7 +906,7 @@ export default function AdminPortal() {
     // Days cells
     for (let day = 1; day <= totalDays; day++) {
       const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const dayAppointments = leads.filter(l => l.type === 'Appointment' && l.preferred_date === dateStr);
+      const dayAppointments = leads.filter(l => calendarDate(l) === dateStr);
       const hasAppts = dayAppointments.length > 0;
 
       cells.push(
@@ -1724,6 +1769,9 @@ export default function AdminPortal() {
                                         <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: '30px', fontWeight: 'bold', ...getStatusBadgeStyle(l.status) }}>
                                           {l.status}
                                         </span>
+                                        {l.appointment_date && (
+                                          <div style={{ fontSize: '0.72rem', fontWeight: '600', color: '#15803d', marginTop: '4px', whiteSpace: 'nowrap' }}>{formatSlot(l.appointment_date, l.appointment_time)}</div>
+                                        )}
                                       </td>
                                       <td style={{ padding: '10px 8px', maxWidth: '200px' }}>
                                         {l.follow_up_date && <div style={{ fontSize: '0.72rem', fontWeight: '600', color: '#6d28d9' }}>Due: {l.follow_up_date}</div>}
@@ -1879,6 +1927,19 @@ export default function AdminPortal() {
                               <input type="date" name="preferred_date" defaultValue={currentAppointment?.preferred_date || ''} className="form-input" />
                             </div>
                           </div>
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                            <div>
+                              <label className="form-label">Appointment Date (needed for &quot;Appointment Given&quot;)</label>
+                              <input type="date" name="appointment_date" defaultValue={currentAppointment?.appointment_date || ''} className="form-input" />
+                            </div>
+                            <div>
+                              <label className="form-label">Appointment Time</label>
+                              <select name="appointment_time" defaultValue={currentAppointment?.appointment_time || ''} className="form-select">
+                                <option value="">Select time</option>
+                                {TIME_SLOTS.map((t) => <option key={t} value={t}>{t}</option>)}
+                              </select>
+                            </div>
+                          </div>
                           <div>
                             <label className="form-label">Concern / Enquiry Summary</label>
                             <textarea name="medical_history" defaultValue={currentAppointment?.medical_history || ''} className="form-textarea" rows={2} placeholder="What the patient asked on WhatsApp, call, or form..." />
@@ -2028,6 +2089,11 @@ export default function AdminPortal() {
                                         {l.service_requested || l.concern_type}
                                       </p>
                                     )}
+                                    {l.appointment_date && (
+                                      <div style={{ fontSize: '0.7rem', color: '#15803d', fontWeight: '600', marginTop: '4px' }}>
+                                        Appointment: {formatSlot(l.appointment_date, l.appointment_time)}
+                                      </div>
+                                    )}
                                     {l.follow_up_date && (
                                       <div style={{ fontSize: '0.7rem', color: '#6d28d9', fontWeight: '600', marginTop: '4px' }}>
                                         Follow-up: {l.follow_up_date}
@@ -2089,6 +2155,12 @@ export default function AdminPortal() {
                                         <td style={{ padding: '6px 0', color: 'var(--charcoal)' }}>{selectedLead.preferred_date}{selectedLead.preferred_time ? ` (${selectedLead.preferred_time})` : ''}</td>
                                       </tr>
                                     )}
+                                    {selectedLead.appointment_date && (
+                                      <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
+                                        <td style={{ padding: '6px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Appointment Given</td>
+                                        <td style={{ padding: '6px 0', color: '#15803d', fontWeight: 'bold' }}>{formatSlot(selectedLead.appointment_date, selectedLead.appointment_time)}</td>
+                                      </tr>
+                                    )}
                                     {selectedLead.medical_history && (
                                       <tr style={{ borderBottom: '1px solid var(--silk-200)' }}>
                                         <td style={{ padding: '6px 0', fontWeight: '600', color: 'var(--muted-charcoal)' }}>Patient Notes</td>
@@ -2137,7 +2209,11 @@ export default function AdminPortal() {
                                     {LEAD_STATUSES.map((s) => (
                                       <button
                                         key={s}
-                                        onClick={() => updateLeadStatus(selectedLead.id, s)}
+                                        onClick={() => {
+                                          // An appointment is only given once its date and time are saved
+                                          setShowSlotForm(s === 'Appointment Given');
+                                          if (s !== 'Appointment Given') void updateLeadStatus(selectedLead.id, s);
+                                        }}
                                         style={{
                                           padding: '6px 10px', fontSize: '0.74rem', borderRadius: '4px', cursor: 'pointer', border: '1px solid var(--silk-200)',
                                           backgroundColor: selectedLead.status === s ? 'var(--plum-800)' : 'white',
@@ -2150,6 +2226,27 @@ export default function AdminPortal() {
                                     ))}
                                   </div>
                                 </div>
+
+                                {/* Date and time given to the patient */}
+                                {showSlotForm && (
+                                  <div style={{ padding: '14px', borderRadius: '8px', border: '1px solid #86efac', backgroundColor: '#f0fdf4' }}>
+                                    <div style={{ fontSize: '0.82rem', fontWeight: 'bold', color: '#15803d', marginBottom: '10px' }}>Appointment given to patient</div>
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '10px', alignItems: 'end' }}>
+                                      <div>
+                                        <label htmlFor="slot-date" style={{ fontSize: '0.74rem', fontWeight: 'bold', color: 'var(--plum-900)', display: 'block', marginBottom: '4px' }}>Date</label>
+                                        <input id="slot-date" type="date" value={slotDate} onChange={(e) => setSlotDate(e.target.value)} className="form-input" style={{ padding: '7px 8px', fontSize: '0.82rem' }} />
+                                      </div>
+                                      <div>
+                                        <label htmlFor="slot-time" style={{ fontSize: '0.74rem', fontWeight: 'bold', color: 'var(--plum-900)', display: 'block', marginBottom: '4px' }}>Time</label>
+                                        <select id="slot-time" value={slotTime} onChange={(e) => setSlotTime(e.target.value)} className="form-select" style={{ padding: '7px 8px', fontSize: '0.82rem' }}>
+                                          <option value="">Select time</option>
+                                          {TIME_SLOTS.map((t) => <option key={t} value={t}>{t}</option>)}
+                                        </select>
+                                      </div>
+                                      <button onClick={saveAppointmentSlot} className="btn btn-primary" style={{ padding: '9px 14px', fontSize: '0.8rem' }}>Save Appointment</button>
+                                    </div>
+                                  </div>
+                                )}
 
                                 {/* Source, Follow-up Date & Assigned To */}
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
@@ -3473,15 +3570,16 @@ export default function AdminPortal() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxHeight: '420px', overflowY: 'auto' }}>
-              {leads.filter(l => l.type === 'Appointment' && l.preferred_date === selectedCalDate).map((appt) => {
+              {leads.filter(l => calendarDate(l) === selectedCalDate).map((appt) => {
                 let notifTime = 'Pending Confirmation';
                 try {
-                  const dateObj = new Date(appt.preferred_date);
+                  const slot = appt.appointment_time || appt.preferred_time;
+                  const dateObj = new Date(calendarDate(appt)!);
                   if (!isNaN(dateObj.getTime())) {
                     dateObj.setDate(dateObj.getDate() - 1);
                     const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
                     const formattedDate = `${monthNames[dateObj.getMonth()]} ${dateObj.getDate()}, ${dateObj.getFullYear()}`;
-                    const timePart = appt.preferred_time === 'Flexible' || !appt.preferred_time ? '09:00 AM' : appt.preferred_time;
+                    const timePart = slot === 'Flexible' || !slot ? '09:00 AM' : slot;
                     notifTime = `${formattedDate} at ${timePart} (24 hours prior)`;
                   }
                 } catch {
@@ -3505,7 +3603,7 @@ export default function AdminPortal() {
                       <div>📍 Branch: <span style={{ color: 'var(--charcoal)' }}>{appt.branch}</span></div>
                       <div>🩺 Doctor: <span style={{ color: 'var(--charcoal)' }}>{appt.doctor_requested || 'Not specified'}</span></div>
                       <div>⚙️ Service: <span style={{ color: 'var(--charcoal)' }}>{appt.service_requested || 'General Consultation'}</span></div>
-                      <div>⏱️ Time Selected: <span style={{ color: 'var(--plum-800)', fontWeight: 'bold' }}>{appt.preferred_time || 'Flexible'}</span></div>
+                      <div>⏱️ {appt.appointment_date ? 'Time Given' : 'Time Requested'}: <span style={{ color: 'var(--plum-800)', fontWeight: 'bold' }}>{(appt.appointment_date ? appt.appointment_time : appt.preferred_time) || 'Flexible'}</span></div>
                       <div>⚠️ Consultation Status: <strong style={{ color: appt.status === 'Appointment Given' ? '#15803d' : '#b45309' }}>{appt.status === 'Appointment Given' ? 'Appointment Given (Time Slot Booked)' : 'Pending Branch Confirmation'}</strong></div>
                       
                       <div style={{ marginTop: '8px', padding: '8px', backgroundColor: 'rgba(92, 26, 68, 0.05)', borderRadius: '4px', borderLeft: '3px solid var(--plum-800)' }}>

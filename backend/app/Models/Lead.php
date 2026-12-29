@@ -44,6 +44,7 @@ class Lead extends Model
 
     protected $casts = [
         'follow_up_date' => 'date:Y-m-d',
+        'appointment_date' => 'date:Y-m-d',
         'last_contacted_at' => 'datetime',
     ];
 
